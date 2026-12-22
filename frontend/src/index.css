@@ -1,0 +1,119 @@
+@import '@xyflow/react/dist/style.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --nx-bg: #0A0F14;
+  --nx-sidebar: #163A2A;
+  --nx-surface: #111920;
+  --nx-forest: #173D2B;
+  --nx-emerald: #26734D;
+  --nx-copper: #C47A45;
+  --nx-copper-warm: #E5A36B;
+  --nx-text: #F0F2E9;
+  --nx-muted: #94A3B8;
+  --nx-healthy: #22c55e;
+  --nx-attention: #ef4444;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: var(--nx-bg);
+  color: var(--nx-text);
+  background-image:
+    radial-gradient(circle at 18% 8%, rgba(56, 189, 248, 0.06), transparent 36%),
+    radial-gradient(circle at 86% 14%, rgba(229, 163, 107, 0.07), transparent 36%),
+    radial-gradient(circle at 52% 94%, rgba(167, 139, 250, 0.05), transparent 42%);
+  min-height: 100vh;
+}
+
+.nexora-grid {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+.glass-panel {
+  background: linear-gradient(180deg, rgba(18, 26, 33, 0.88) 0%, rgba(12, 18, 24, 0.94) 100%);
+  border: 1px solid rgba(51, 69, 82, 0.58);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 36px rgba(2, 6, 12, 0.56), inset 0 1px 0 rgba(240, 242, 233, 0.05);
+}
+
+.glass-panel-hover {
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.glass-panel-hover:hover {
+  border-color: rgba(229, 163, 107, 0.52);
+  box-shadow: 0 14px 42px rgba(2, 6, 12, 0.66), 0 0 22px rgba(196, 122, 69, 0.16);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(10, 15, 20, 0.92);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(196, 122, 69, 0.38);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(229, 163, 107, 0.72);
+}
+
+.react-flow__controls button {
+  background: rgba(17, 25, 32, 0.94) !important;
+  border-color: rgba(148, 163, 184, 0.32) !important;
+  color: #F0F2E9 !important;
+}
+.react-flow__controls button:hover {
+  background: rgba(196, 122, 69, 0.28) !important;
+}
+.react-flow__attribution {
+  display: none !important;
+}
+
+@keyframes pulseLine {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+.animate-pulse-line {
+  animation: pulseLine 2.4s ease-in-out infinite;
+}
+
+@keyframes causalDash {
+  to { stroke-dashoffset: -36; }
+}
+.causal-flow-dash {
+  animation: causalDash 1.6s linear infinite;
+}
+
+@keyframes causalOrbPulse {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.22); opacity: 1; }
+}
+.causal-orb {
+  animation: causalOrbPulse 2.4s ease-in-out infinite;
+}
+
+.causal-grid-bg {
+  background-color: #090E13;
+  background-image:
+    radial-gradient(circle at 18% 45%, rgba(56, 189, 248, 0.1), transparent 36%),
+    radial-gradient(circle at 50% 38%, rgba(167, 139, 250, 0.1), transparent 42%),
+    radial-gradient(circle at 82% 52%, rgba(239, 68, 68, 0.08), transparent 36%),
+    linear-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px, 26px 26px;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #C47A45 !important;
+  box-shadow: 0 0 0 2px rgba(196, 122, 69, 0.2);
+}

@@ -1,0 +1,19 @@
+fastapi==0.115.6
+uvicorn==0.34.0
+pydantic==2.10.4
+httpx==0.28.1
+psutil==6.1.1
+python-dotenv==1.2.3
+python-multipart==0.0.20
+PyYAML==6.0.3
+websockets==14.1
+pytest==8.3.4
+
+# Optional production dependencies (enable PostgreSQL, LangGraph, LLM SDKs, PDF extras)
+# sqlalchemy>=2.0.36
+# psycopg2-binary>=2.9.9
+# langgraph>=0.2.50
+# openai>=1.58.0
+# google-genai>=0.8.0
+# reportlab>=4.2.5
+# cryptography>=44.0.0
