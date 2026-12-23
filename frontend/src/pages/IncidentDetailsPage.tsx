@@ -205,7 +205,7 @@ export function IncidentDetailsPage({
               <span className="text-xs text-slate-400">Evidence-Based Confidence</span>
               {verification && <VerificationBadge status={verification.overall_status} />}
             </div>
-            <div className="font-display text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-emerald-300 mt-2">
+            <div className="confidence-big-score font-display text-4xl font-extrabold text-[#4F4035] mt-2">
               {verification ? `${Math.round(verification.confidence_score * 100)}%` : '—'}
             </div>
             <p className="text-xs text-slate-400 mt-1">
@@ -480,18 +480,34 @@ export function IncidentDetailsPage({
           {verification ? (
             <>
               <div className="space-y-2.5">
-                {Object.entries(verification.confidence_breakdown).map(([k, v]) => (
-                  <div key={k}>
-                    <div className="flex justify-between text-[11px] mb-1">
-                      <span className="text-slate-300 capitalize">{k.replace(/_/g, ' ')} {v.weight_percent ? `(${v.weight_percent}%)` : ''}</span>
-                      <span className={`font-mono ${v.score < 0 ? 'text-rose-300' : 'text-cyan-300'}`}>{v.score}%</span>
+                {Object.entries(verification.confidence_breakdown).map(([k, v]) => {
+                  const isPenalty = k === 'conflict_penalty';
+                  const pctTextColor = isPenalty
+                    ? (v.score === 0 ? '#15803D' : '#B91C1C')
+                    : (v.score >= 75 ? '#15803D' : v.score >= 40 ? '#B45309' : '#B91C1C');
+                  const barBg = v.score < 0
+                    ? '#EF4444'
+                    : v.score >= 75
+                      ? 'linear-gradient(90deg, #EF4444 0%, #EAB308 48%, #22C55E 100%)'
+                      : v.score >= 40
+                        ? 'linear-gradient(90deg, #EF4444 0%, #EAB308 100%)'
+                        : '#EF4444';
+                  return (
+                    <div key={k}>
+                      <div className="flex justify-between text-[11px] mb-1">
+                        <span className="text-slate-300 capitalize">{k.replace(/_/g, ' ')} {v.weight_percent ? `(${v.weight_percent}%)` : ''}</span>
+                        <span className="font-mono font-bold" style={{ color: pctTextColor }}>{v.score}%</span>
+                      </div>
+                      <div className="h-2 rounded-full overflow-hidden" style={{ backgroundColor: '#E4D8C4' }}>
+                        <div
+                          className="h-full rounded-full transition-all duration-500"
+                          style={{ width: `${Math.min(100, Math.abs(v.score))}%`, background: barBg }}
+                        />
+                      </div>
+                      <div className="text-[10px] text-slate-500 mt-0.5">{v.detail}</div>
                     </div>
-                    <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                      <div className={`h-full ${v.score < 0 ? 'bg-rose-400' : 'bg-gradient-to-r from-cyan-400 to-violet-400'}`} style={{ width: `${Math.min(100, Math.abs(v.score))}%` }} />
-                    </div>
-                    <div className="text-[10px] text-slate-500 mt-0.5">{v.detail}</div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
               {verification.missing_evidence?.length > 0 && (
                 <div className="p-3 rounded-xl bg-amber-500/8 border border-amber-400/30">

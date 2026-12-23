@@ -119,7 +119,7 @@ export function MonitoringPage({
           </div>
           <div>
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="font-display text-2xl font-bold tracking-tight bg-gradient-to-r from-[#F0F2E9] via-[#E5A36B] to-[#C47A45] bg-clip-text text-transparent">
+              <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#4F4035]">
                 Live Monitoring
               </h1>
               {selectedApp && <DataOriginBadge isDemo={selectedApp.is_demo} unavailable={!selectedApp.monitoring_available && !selectedApp.is_demo} />}
@@ -250,7 +250,7 @@ export function MonitoringPage({
                       className={`px-3 py-1 rounded-full transition-all ${
                         metricView === key
                           ? 'bg-[#C47A45] text-[#0A0F14] font-bold'
-                          : 'text-[#B6C4CF] hover:text-[#F0F2E9]'
+                          : 'text-[#6F5849] hover:text-[#4F4035]'
                       }`}
                     >
                       {lbl}
@@ -293,8 +293,8 @@ export function MonitoringPage({
                 </ResponsiveContainer>
               </div>
               <div className="flex items-center justify-center gap-5 mt-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 text-[#B6C4CF]"><span className="w-2.5 h-2.5 rounded-full bg-[#38bdf8]" /> CPU</span>
-                <span className="inline-flex items-center gap-1.5 text-[#B6C4CF]"><span className="w-2.5 h-2.5 rounded-full bg-[#a78bfa]" /> Memory</span>
+                <span className="inline-flex items-center gap-1.5 text-[#4F4035] font-semibold"><span className="w-2.5 h-2.5 rounded-full bg-[#38bdf8]" /> CPU</span>
+                <span className="inline-flex items-center gap-1.5 text-[#4F4035] font-semibold"><span className="w-2.5 h-2.5 rounded-full bg-[#a78bfa]" /> Memory</span>
               </div>
             </GlassCard>
 
@@ -304,8 +304,8 @@ export function MonitoringPage({
                   <Share2 className="w-4 h-4 text-teal-400" /> Disk & Network Activity
                 </h3>
                 <div className="flex items-center gap-4 text-[11px]">
-                  <span className="inline-flex items-center gap-1.5 text-[#B6C4CF]"><span className="w-2.5 h-2.5 rounded-full bg-[#E5A36B]" /> Disk Usage</span>
-                  <span className="inline-flex items-center gap-1.5 text-[#B6C4CF]"><span className="w-2.5 h-2.5 rounded-full bg-[#2dd4bf]" /> Network Traffic</span>
+                  <span className="inline-flex items-center gap-1.5 text-[#4F4035] font-semibold"><span className="w-2.5 h-2.5 rounded-full bg-[#E5A36B]" /> Disk Usage</span>
+                  <span className="inline-flex items-center gap-1.5 text-[#4F4035] font-semibold"><span className="w-2.5 h-2.5 rounded-full bg-[#2dd4bf]" /> Network Traffic</span>
                 </div>
               </div>
               <div className="h-[280px]">
@@ -368,8 +368,8 @@ export function MonitoringPage({
                 <tbody>
                   {tableRows.map((m: any, i: number) => (
                     <tr key={i} className="border-b border-slate-800/70 hover:bg-slate-800/40 transition-colors">
-                      <td className="py-3 pr-4 text-[#B8C6B4] font-mono">{m.label}</td>
-                      <td className="py-3 pr-4 text-[#B8C6B4]">{m.source_label}</td>
+                      <td className="py-3 pr-4 text-[#6F5849] font-semibold font-mono">{m.label}</td>
+                      <td className="py-3 pr-4 text-[#6F5849] font-medium">{m.source_label}</td>
                       <td className="py-3 pr-4 text-[#F0F2E9] font-semibold">{m.cpu_percent !== null && m.cpu_percent !== undefined ? `${m.cpu_percent}%` : '—'}</td>
                       <td className="py-3 pr-4 text-[#F0F2E9] font-semibold">{m.memory_percent !== null && m.memory_percent !== undefined ? `${m.memory_percent}%` : '—'}</td>
                       <td className="py-3 pr-4 text-[#F0F2E9] font-semibold">{m.api_latency_ms !== null && m.api_latency_ms !== undefined ? `${m.api_latency_ms} ms` : '—'}</td>

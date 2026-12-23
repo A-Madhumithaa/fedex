@@ -77,17 +77,33 @@ export function EvidencePage({
             </p>
           </div>
           <div className="lg:col-span-5 space-y-2">
-            {Object.entries(verification.confidence_breakdown).map(([k, v]) => (
-              <div key={k}>
-                <div className="flex justify-between text-[11px]">
-                  <span className="text-slate-300 capitalize">{k.replace(/_/g, ' ')} ({v.weight_percent}%)</span>
-                  <span className="font-mono text-cyan-300">{v.score}%</span>
+            {Object.entries(verification.confidence_breakdown).map(([k, v]) => {
+              const isPenalty = k === 'conflict_penalty';
+              const pctTextColor = isPenalty
+                ? (v.score === 0 ? '#15803D' : '#B91C1C')
+                : (v.score >= 75 ? '#15803D' : v.score >= 40 ? '#B45309' : '#B91C1C');
+              const barBg = v.score < 0
+                ? '#EF4444'
+                : v.score >= 75
+                  ? 'linear-gradient(90deg, #EF4444 0%, #EAB308 48%, #22C55E 100%)'
+                  : v.score >= 40
+                    ? 'linear-gradient(90deg, #EF4444 0%, #EAB308 100%)'
+                    : '#EF4444';
+              return (
+                <div key={k}>
+                  <div className="flex justify-between text-[11px]">
+                    <span className="text-slate-300 capitalize">{k.replace(/_/g, ' ')} ({v.weight_percent}%)</span>
+                    <span className="font-mono font-bold" style={{ color: pctTextColor }}>{v.score}%</span>
+                  </div>
+                  <div className="h-2 rounded-full overflow-hidden mt-0.5" style={{ backgroundColor: '#E4D8C4' }}>
+                    <div
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{ width: `${Math.min(100, Math.abs(v.score))}%`, background: barBg }}
+                    />
+                  </div>
                 </div>
-                <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden mt-0.5">
-                  <div className={`h-full ${v.score < 0 ? 'bg-rose-400' : 'bg-gradient-to-r from-cyan-400 to-emerald-400'}`} style={{ width: `${Math.min(100, Math.abs(v.score))}%` }} />
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
           <div className="lg:col-span-3 space-y-2">
             <div className="text-xs font-semibold text-amber-200 flex items-center gap-1.5">

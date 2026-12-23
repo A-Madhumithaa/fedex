@@ -126,15 +126,15 @@ function CausalEnergyNode({ data }: any) {
   const kind: VisualKind = data.visualKind;
   const theme = VISUAL_THEME[kind];
   const isSelected = Boolean(data.isSelected);
-  const w = 224;
-  const h = 132;
-  const hexPath = `M 14 24 Q 14 14 24 10 L ${w / 2 - 8} 3 Q ${w / 2} 1 ${w / 2 + 8} 3 L ${w - 24} 10 Q ${w - 14} 14 ${w - 14} 24 L ${w - 4} ${h / 2 - 8} Q ${w - 1} ${h / 2} ${w - 4} ${h / 2 + 8} L ${w - 14} ${h - 24} Q ${w - 14} ${h - 14} ${w - 24} ${h - 10} L ${w / 2 + 8} ${h - 3} Q ${w / 2} ${h - 1} ${w / 2 - 8} ${h - 3} L 24 ${h - 10} Q 14 ${h - 14} 14 ${h - 24} L 4 ${h / 2 + 8} Q 1 ${h / 2} 4 ${h / 2 - 8} Z`;
+  const w = 256;
+  const h = 158;
+  const hexPath = `M 14 26 Q 14 14 26 10 L ${w / 2 - 8} 3 Q ${w / 2} 1 ${w / 2 + 8} 3 L ${w - 26} 10 Q ${w - 14} 14 ${w - 14} 26 L ${w - 4} ${h / 2 - 8} Q ${w - 1} ${h / 2} ${w - 4} ${h / 2 + 8} L ${w - 14} ${h - 26} Q ${w - 14} ${h - 14} ${w - 26} ${h - 10} L ${w / 2 + 8} ${h - 3} Q ${w / 2} ${h - 1} ${w / 2 - 8} ${h - 3} L 26 ${h - 10} Q 14 ${h - 14} 14 ${h - 26} L 4 ${h / 2 + 8} Q 1 ${h / 2} 4 ${h / 2 - 8} Z`;
   const gradId = `cg-${data.id}`;
   const evCount = data.evidence_ids?.length || 0;
 
   return (
     <div
-      className="relative cursor-pointer select-none transition-transform duration-200 hover:scale-[1.03]"
+      className={`causal-energy-node causal-kind-${kind} relative cursor-pointer select-none transition-transform duration-200 hover:scale-[1.03]`}
       style={{
         width: w,
         height: h,
@@ -166,28 +166,28 @@ function CausalEnergyNode({ data }: any) {
         )}
       </svg>
 
-      <div className={`relative z-10 h-full flex flex-col justify-between ${theme.shape === 'hex' ? 'px-7 py-5' : 'px-5 py-5'}`}>
-        <div>
-          <div className="text-[10px] font-extrabold tracking-[0.08em] uppercase truncate" style={{ color: '#FFFFFF', textShadow: '0 1px 2px rgba(0,0,0,0.95)' }}>
+      <div className={`relative z-10 h-full overflow-hidden flex flex-col justify-between ${theme.shape === 'hex' ? 'px-7 py-4' : 'px-5 py-4'}`}>
+        <div className="min-w-0">
+          <div className="causal-node-eyebrow text-[10px] font-extrabold tracking-[0.08em] uppercase truncate" style={{ color: theme.textAccent }}>
             {theme.label}
           </div>
-          <div className="font-display font-extrabold text-[14px] leading-tight mt-1.5 line-clamp-2" style={{ color: '#FFFFFF', textShadow: '0 1px 2px rgba(0,0,0,0.95)' }}>
+          <div className="causal-node-title font-display font-extrabold text-[14px] leading-tight mt-1.5 line-clamp-2" style={{ color: '#FFFFFF' }}>
             {data.label}
           </div>
-          <div className="text-[12px] font-semibold leading-snug mt-1 line-clamp-2" style={{ color: '#FFFFFF', textShadow: '0 1px 2px rgba(0,0,0,0.95)' }}>
+          <div className="causal-node-condition text-[11.5px] font-semibold leading-snug mt-1 line-clamp-2" style={{ color: '#F6EBCE' }}>
             {data.condition}
           </div>
         </div>
 
-        <div className="flex items-end justify-between gap-2 pt-1">
-          <span className="text-[11px] font-extrabold font-mono" style={{ color: '#FFFFFF', textShadow: '0 1px 2px rgba(0,0,0,0.95)' }}>Evidence: {evCount} Linked</span>
+        <div className="flex items-end justify-between gap-2 pt-1.5">
+          <span className="causal-node-evidence text-[10.5px] font-extrabold font-mono whitespace-nowrap" style={{ color: '#FFFFFF' }}>Evidence: {evCount} Linked</span>
           <MiniVisual kind={kind} stroke={theme.stroke} />
         </div>
       </div>
 
       {theme.pillLabel && (
         <div
-          className="absolute left-1/2 -translate-x-1/2 -bottom-6 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border whitespace-nowrap backdrop-blur-md"
+          className="causal-node-pill absolute left-1/2 -translate-x-1/2 -bottom-6 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border whitespace-nowrap backdrop-blur-md"
           style={{
             backgroundColor: theme.pillBg,
             borderColor: `${theme.stroke}80`,
@@ -246,7 +246,7 @@ export function CausalFlowGraph({
 }) {
   const { nodes, edges } = useMemo(() => {
     const waveY = [155, 200, 108, 192, 138];
-    const spacingX = 278;
+    const spacingX = 312;
     const kinds = chain.map((item, idx) => resolveVisualKind(item, idx, chain.length));
 
     const n: Node[] = chain.map((item, idx) => ({

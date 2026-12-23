@@ -161,7 +161,7 @@ export default function App() {
 
   if (!authChecked) {
     return (
-      <div className="min-h-screen bg-obsidian flex items-center justify-center text-cyan-300 font-display text-sm">
+      <div className="min-h-screen bg-[#F6EBCE] flex items-center justify-center text-[#4F4035] font-display text-sm font-bold">
         Initializing NEXORA AI Command Center...
       </div>
     );
@@ -409,12 +409,12 @@ export default function App() {
       <div className="fixed bottom-20 right-5 z-50 space-y-2 max-w-sm">
         {toasts.map((t) => {
           const cls =
-            t.type === 'success' ? 'border-emerald-400/50 bg-emerald-950/90 text-emerald-100'
-              : t.type === 'error' ? 'border-rose-400/50 bg-rose-950/90 text-rose-100'
-              : t.type === 'warning' ? 'border-amber-400/50 bg-amber-950/90 text-amber-100'
-              : 'border-cyan-400/50 bg-navy-900/95 text-cyan-100';
+            t.type === 'success' ? 'nexora-toast nexora-toast-success'
+              : t.type === 'error' ? 'nexora-toast nexora-toast-error'
+              : t.type === 'warning' ? 'nexora-toast nexora-toast-warning'
+              : 'nexora-toast nexora-toast-info';
           return (
-            <div key={t.id} className={`px-4 py-2.5 rounded-xl border text-xs shadow-xl backdrop-blur-md ${cls}`}>
+            <div key={t.id} className={`px-4 py-2.5 rounded-xl border text-xs font-bold shadow-xl backdrop-blur-md ${cls}`}>
               {t.text}
             </div>
           );

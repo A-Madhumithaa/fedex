@@ -547,10 +547,12 @@ body {
 }
 
 #app-shell .linked-evidence-label,
-#app-shell .linked-evidence-label *,
+#app-shell .linked-evidence-label * {
+  color: #17120e !important;
+}
 #app-shell [class*="bg-navy-"] .text-slate-400,
 #app-shell [class*="bg-slate-950"] .text-slate-400 {
-  color: #D8E4DF !important;
+  color: #5C4B3E !important;
 }
 
 /* Runtime status card: explicit contrast for both labels and values. */
@@ -1310,4 +1312,377 @@ body {
   background: #A78B71 !important;
   color: #F6EBCE !important;
   border-color: #6F5849 !important;
+}
+
+/* Bulletproof readable text inside Causal Flow Graph dark nodes */
+#app-shell .causal-grid-bg .react-flow__node .causal-energy-node .causal-node-eyebrow {
+  color: #FFFFFF !important;
+  opacity: 1 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92) !important;
+}
+#app-shell .causal-grid-bg .react-flow__node .causal-energy-node.causal-kind-confirmed_observation .causal-node-eyebrow {
+  color: #7DD3FC !important;
+}
+#app-shell .causal-grid-bg .react-flow__node .causal-energy-node.causal-kind-contributing_factor .causal-node-eyebrow {
+  color: #DDD6FE !important;
+}
+#app-shell .causal-grid-bg .react-flow__node .causal-energy-node.causal-kind-possible_cause .causal-node-eyebrow {
+  color: #FCD34D !important;
+}
+#app-shell .causal-grid-bg .react-flow__node .causal-energy-node.causal-kind-symptom_latency .causal-node-eyebrow {
+  color: #FDBA74 !important;
+}
+#app-shell .causal-grid-bg .react-flow__node .causal-energy-node.causal-kind-symptom_impact .causal-node-eyebrow {
+  color: #FCA5A5 !important;
+}
+#app-shell .causal-grid-bg .react-flow__node .causal-energy-node .causal-node-title {
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95) !important;
+}
+#app-shell .causal-grid-bg .react-flow__node .causal-energy-node .causal-node-condition {
+  color: #F6EBCE !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92) !important;
+}
+#app-shell .causal-grid-bg .react-flow__node .causal-energy-node .causal-node-evidence {
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95) !important;
+}
+#app-shell .causal-grid-bg .react-flow__node .causal-energy-node .causal-node-pill {
+  background-color: rgba(18, 22, 28, 0.94) !important;
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85) !important;
+}
+#app-shell .causal-grid-bg .react-flow__node .causal-energy-node .causal-node-pill svg {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+  opacity: 1 !important;
+}
+
+/* Ensure Recharts hover tooltips always have crisp, high-contrast readable text */
+#app-shell .recharts-tooltip-wrapper {
+  z-index: 40 !important;
+}
+#app-shell .recharts-default-tooltip {
+  background: #141C24 !important;
+  border: 1.5px solid #E5BF89 !important;
+  border-radius: 12px !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 10px 28px rgba(15, 10, 6, 0.42) !important;
+  padding: 10px 14px !important;
+}
+#app-shell .recharts-default-tooltip .recharts-tooltip-label {
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+  margin-bottom: 4px !important;
+}
+#app-shell .recharts-default-tooltip .recharts-tooltip-item-name,
+#app-shell .recharts-default-tooltip .recharts-tooltip-item-separator,
+#app-shell .recharts-default-tooltip .recharts-tooltip-item-value,
+#app-shell .recharts-default-tooltip .recharts-tooltip-item-unit {
+  color: #F6EBCE !important;
+  font-weight: 700 !important;
+}
+#app-shell .recharts-default-tooltip .recharts-tooltip-item-value {
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+}
+
+/* =====================================================================
+   ALL-PAGE TEXT VISIBILITY SAFETY NET
+   Ensures high-contrast text on Login, Modals, Ask NEXORA Drawer,
+   Agent Graph, Causal Graph, Toasts, and every module page.
+   ===================================================================== */
+
+/* 1. Login Page (outside #app-shell) */
+#login-page .glass-panel {
+  background: #FFF8E7 !important;
+  border-color: #A78B71 !important;
+  color: #4F4035 !important;
+}
+#login-page input {
+  background: #F6EBCE !important;
+  color: #4F4035 !important;
+  border-color: #A78B71 !important;
+}
+#login-page input::placeholder {
+  color: #8A735D !important;
+}
+#login-page button[type="submit"] {
+  background: #26734D !important;
+  color: #FFFFFF !important;
+}
+#login-page button[type="submit"]:hover {
+  background: #1F5E3F !important;
+}
+
+/* 2. Floating Ask NEXORA Drawer — harmonized warm brown & sand theme */
+#app-shell .ask-nexora-drawer {
+  background: #F6EBCE !important;
+  border: 1.5px solid #6F5849 !important;
+  color: #4F4035 !important;
+  box-shadow: 0 20px 56px rgba(79, 64, 53, 0.28) !important;
+}
+#app-shell .ask-nexora-drawer > div:first-child {
+  background: linear-gradient(90deg, #6F5849 0%, #80634F 100%) !important;
+  border-bottom: 1px solid #A78B71 !important;
+  color: #F6EBCE !important;
+}
+#app-shell .ask-nexora-drawer > div:first-child *,
+#app-shell .ask-nexora-drawer > div:first-child button svg {
+  color: #F6EBCE !important;
+}
+#app-shell .ask-nexora-drawer > div:first-child .text-\[\#E5A36B\] {
+  color: #F6D8A4 !important;
+}
+#app-shell .ask-nexora-drawer > div:nth-child(2) {
+  background: #EDE0C0 !important;
+  border-bottom: 1px solid #C7B39B !important;
+  color: #4F4035 !important;
+}
+#app-shell .ask-nexora-drawer > div:nth-child(2) select {
+  background: #FFF8E7 !important;
+  color: #4F4035 !important;
+  border-color: #A78B71 !important;
+}
+#app-shell .ask-nexora-drawer > div:nth-child(2) button {
+  background: #DCFCE7 !important;
+  color: #166534 !important;
+  border-color: #86EFAC !important;
+  font-weight: 700 !important;
+}
+#app-shell .ask-nexora-drawer > div:nth-child(3) {
+  background: #F6EBCE !important;
+  color: #4F4035 !important;
+}
+#app-shell .ask-nexora-drawer > div:nth-child(3) button {
+  background: #FFF8E7 !important;
+  color: #4F4035 !important;
+  border-color: #C7B39B !important;
+}
+#app-shell .ask-nexora-drawer > div:nth-child(3) button:hover {
+  border-color: #6F5849 !important;
+  background: #E5BF89 !important;
+}
+#app-shell .ask-nexora-drawer > div:nth-child(3) [class*="bg-\[#173D2B\]"],
+#app-shell .ask-nexora-drawer > div:nth-child(3) [class*="bg-\[#26734D\]"] {
+  background: #FFF8E7 !important;
+  color: #4F4035 !important;
+  border-color: #C7B39B !important;
+}
+#app-shell .ask-nexora-drawer > div:nth-child(3) [class*="bg-\[#C47A45\]"] {
+  background: #E5BF89 !important;
+  color: #4F4035 !important;
+  border: 1px solid #A78B71 !important;
+}
+#app-shell .ask-nexora-drawer > div:nth-child(3) [class*="bg-\[#0B1712\]"] {
+  background: #EDE0C0 !important;
+  color: #4F4035 !important;
+  border-color: #A78B71 !important;
+}
+#app-shell .ask-nexora-drawer > div:nth-child(3) [class*="text-\[#F0F2E9\]"],
+#app-shell .ask-nexora-drawer > div:nth-child(3) [class*="text-\[#8FA38D\]"],
+#app-shell .ask-nexora-drawer > div:nth-child(3) [class*="text-\[#E5A36B\]"],
+#app-shell .ask-nexora-drawer > div:nth-child(3) [class*="text-\[#0B1712\]"] {
+  color: #4F4035 !important;
+}
+#app-shell .ask-nexora-drawer form {
+  background: #EDE0C0 !important;
+  border-top: 1px solid #C7B39B !important;
+}
+#app-shell .ask-nexora-drawer form input {
+  background: #FFF8E7 !important;
+  color: #4F4035 !important;
+  border-color: #A78B71 !important;
+}
+#app-shell .ask-nexora-drawer form input::placeholder {
+  color: #8A735D !important;
+}
+#app-shell .ask-nexora-drawer form button[type="submit"] {
+  background: #6F5849 !important;
+  color: #F6EBCE !important;
+}
+#app-shell .ask-nexora-drawer form button[type="button"] {
+  background: #26734D !important;
+  color: #FFFFFF !important;
+  border-color: #1F5E3F !important;
+}
+
+/* 3. Toast Notifications (always sharp contrast) */
+#app-shell .nexora-toast {
+  text-shadow: none !important;
+}
+#app-shell .nexora-toast-success {
+  background: #DCFCE7 !important;
+  border-color: #16A34A !important;
+  color: #14532D !important;
+}
+#app-shell .nexora-toast-error {
+  background: #FEE2E2 !important;
+  border-color: #DC2626 !important;
+  color: #7F1D1D !important;
+}
+#app-shell .nexora-toast-warning {
+  background: #FEF3C7 !important;
+  border-color: #D97706 !important;
+  color: #78350F !important;
+}
+#app-shell .nexora-toast-info {
+  background: #FFF8E7 !important;
+  border-color: #6F5849 !important;
+  color: #4F4035 !important;
+}
+
+/* 4. Multi-Agent Flow Graph dark nodes & toolbar */
+#app-shell .agent-flow-shell,
+#app-shell .agent-flow-shell .react-flow__node {
+  color: #FFFFFF !important;
+}
+#app-shell .agent-flow-shell h3,
+#app-shell .agent-flow-shell .react-flow__node [class*="text-white"],
+#app-shell .agent-flow-shell .react-flow__node [class*="text-\[#FFFFFF\]"],
+#app-shell .agent-flow-shell .react-flow__node [class*="text-\[#EFF3F1\]"],
+#app-shell .agent-flow-shell .react-flow__node [class*="text-\[#F0F2E9\]"],
+#app-shell .agent-flow-shell .react-flow__node .font-display {
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.72) !important;
+}
+#app-shell .agent-flow-shell .react-flow__node [class*="text-\[#C7A17A\]"] {
+  color: #F6D8A4 !important;
+}
+#app-shell .agent-flow-shell > div:first-child {
+  color: #F6EBCE !important;
+}
+#app-shell .agent-flow-shell > div:first-child span,
+#app-shell .agent-flow-shell > div:first-child button {
+  color: #F6EBCE !important;
+}
+
+/* 5. Ensure ChatPage Speak/Ask buttons and Floating Launcher stay high-contrast */
+#app-shell button[class*="bg-\[#173D2B\]"],
+#app-shell button[class*="bg-\[#173D2B\]"] * {
+  color: #F6D8A4 !important;
+}
+#app-shell .ask-nexora-drawer button[class*="bg-\[#173D2B\]"],
+#app-shell .ask-nexora-drawer button[class*="bg-\[#173D2B\]"] * {
+  color: #4F4035 !important;
+}
+#app-shell .confidence-big-score {
+  color: #4F4035 !important;
+  background: none !important;
+  -webkit-text-fill-color: #4F4035 !important;
+}
+
+/* 6. Ensure text inside the FloatingAskNexora quick-prompts strip stays readable */
+#app-shell .ask-nexora-drawer > div:nth-child(4) {
+  background: #EDE0C0 !important;
+  border-color: #C7B39B !important;
+}
+#app-shell .ask-nexora-drawer > div:nth-child(4) button {
+  background: #FFF8E7 !important;
+  color: #4F4035 !important;
+  border-color: #A78B71 !important;
+}
+
+/* 8. Primary gradient CTA buttons across all pages & Connect Wizard */
+#app-shell button[class*="from-cyan-"],
+#app-shell button[class*="from-violet-"],
+#app-shell button[class*="from-blue-"],
+#app-shell button[class*="from-copper-"] {
+  background: #6F5849 !important;
+  color: #F6EBCE !important;
+  border: 1.5px solid #4F4035 !important;
+  text-shadow: none !important;
+  box-shadow: 0 4px 14px rgba(79, 64, 53, 0.22) !important;
+}
+#app-shell button[class*="from-cyan-"]:hover:not(:disabled),
+#app-shell button[class*="from-violet-"]:hover:not(:disabled),
+#app-shell button[class*="from-blue-"]:hover:not(:disabled),
+#app-shell button[class*="from-copper-"]:hover:not(:disabled) {
+  background: #4F4035 !important;
+  color: #FFFFFF !important;
+}
+#app-shell button[class*="from-cyan-"] *,
+#app-shell button[class*="from-violet-"] *,
+#app-shell button[class*="from-blue-"] *,
+#app-shell button[class*="from-copper-"] * {
+  color: inherit !important;
+}
+
+/* 9. Ensure every native <option> dropdown stays high-contrast */
+#app-shell select option,
+#login-page select option {
+  background: #FFF8E7 !important;
+  color: #4F4035 !important;
+}
+
+/* 10. Ensure badge pills and links in Connect Wizard & Modals remain readable */
+#app-shell .nexora-modal-text,
+#app-shell .fixed.inset-0 h2,
+#app-shell .fixed.inset-0 h3,
+#app-shell .fixed.inset-0 label {
+  color: #4F4035 !important;
+}
+
+/* 11. Universal light-surface text contrast guard (eliminates pale slate/blue/white text on cream) */
+#app-shell main [class*="text-slate-"],
+#app-shell main [class*="bg-navy-"] [class*="text-slate-"],
+#app-shell main [class*="bg-slate-"] [class*="text-slate-"],
+#app-shell main .glass-panel [class*="text-slate-"],
+#app-shell main .agent-roster-card [class*="text-slate-"],
+#app-shell main [class*="text-gray-"],
+#app-shell main [class*="text-zinc-"],
+#app-shell main [class*="text-neutral-"],
+#app-shell main [class*="text-stone-"] {
+  color: #5C4B3E !important;
+}
+#app-shell main [class*="text-cyan-100"],
+#app-shell main [class*="text-cyan-200"],
+#app-shell main [class*="text-cyan-300"],
+#app-shell main [class*="bg-navy-"] [class*="text-cyan-"],
+#app-shell main [class*="bg-slate-"] [class*="text-cyan-"],
+#app-shell main .glass-panel [class*="text-cyan-"],
+#app-shell main [class*="text-sky-100"],
+#app-shell main [class*="text-sky-200"],
+#app-shell main [class*="text-sky-300"],
+#app-shell main [class*="text-blue-100"],
+#app-shell main [class*="text-blue-200"],
+#app-shell main [class*="text-blue-300"],
+#app-shell main [class*="text-indigo-100"],
+#app-shell main [class*="text-indigo-200"],
+#app-shell main [class*="text-indigo-300"],
+#app-shell main [class*="text-violet-100"],
+#app-shell main [class*="text-violet-200"],
+#app-shell main [class*="text-violet-300"] {
+  color: #4F4035 !important;
+}
+/* Preserve bright text inside dark graph canvases, code previews, and dark CTA buttons */
+#app-shell main .causal-grid-bg .causal-node-title,
+#app-shell main .causal-grid-bg .causal-node-evidence,
+#app-shell main .causal-grid-bg .causal-node-pill,
+#app-shell main .agent-flow-shell .react-flow__node [class*="text-white"],
+#app-shell main .agent-flow-shell .react-flow__node [class*="text-\[#FFFFFF\]"],
+#app-shell main .agent-flow-shell .react-flow__node [class*="text-\[#EFF3F1\]"],
+#app-shell main .agent-flow-shell .react-flow__node [class*="text-\[#F0F2E9\]"],
+#app-shell main .evidence-code-preview,
+#app-shell main .evidence-code-preview * {
+  color: #FFFFFF !important;
+}
+#app-shell main .causal-grid-bg .causal-node-condition {
+  color: #F6EBCE !important;
+}
+#app-shell main button[class*="from-cyan-"],
+#app-shell main button[class*="from-violet-"],
+#app-shell main button[class*="from-blue-"],
+#app-shell main button[class*="from-copper-"] {
+  color: #F6EBCE !important;
+}
+
+/* 7. Keep Recharts legend text & SVG axis ticks readable on cream cards */
+#app-shell .recharts-cartesian-axis-tick-value {
+  fill: #4F4035 !important;
+  font-weight: 600 !important;
+}
+#app-shell .recharts-legend-item-text {
+  color: #4F4035 !important;
+  font-weight: 600 !important;
 }

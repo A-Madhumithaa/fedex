@@ -146,7 +146,7 @@ export function FloatingAskNexora({
       {/* Floating Chat Drawer */}
       {open && (
         <div
-          className="w-[calc(100vw-2.5rem)] sm:w-[400px] h-[540px] max-h-[calc(100vh-6rem)] rounded-3xl border border-[#C47A45]/45 bg-gradient-to-b from-[#12291E] via-[#0D1E16] to-[#0B1712] shadow-[0_20px_60px_rgba(0,0,0,0.68),0_0_28px_rgba(196,122,69,0.2)] flex flex-col overflow-hidden backdrop-blur-xl"
+          className="ask-nexora-drawer w-[calc(100vw-2.5rem)] sm:w-[400px] h-[540px] max-h-[calc(100vh-6rem)] rounded-3xl border border-[#C47A45]/45 bg-gradient-to-b from-[#12291E] via-[#0D1E16] to-[#0B1712] shadow-[0_20px_60px_rgba(0,0,0,0.68),0_0_28px_rgba(196,122,69,0.2)] flex flex-col overflow-hidden backdrop-blur-xl"
         >
           {/* Header */}
           <div className="px-4 py-3 border-b border-[#26734D]/50 bg-[#173D2B]/90 flex items-center justify-between gap-2">
