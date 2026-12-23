@@ -74,7 +74,16 @@ def get_dashboard_overview(
     latest_metric = metrics[-1] if metrics else None
     anomalies = [m for m in metrics if m.get("anomaly_flag")]
 
-    # Compute KPI summary cleanly without faking unavailable telemetry
+    # Compute real summary counts for both runtime-monitored and source-only apps
+    sev_counts = {"critical": 0, "high": 0, "medium": 0, "low": 0}
+    cat_counts: dict[str, int] = {}
+    for inc in incidents:
+        s = (inc.get("severity") or "low").lower()
+        if s in sev_counts:
+            sev_counts[s] += 1
+        c = inc.get("category") or "Other"
+        cat_counts[c] = cat_counts.get(c, 0) + 1
+
     kpis = {
         "overall_health": selected_app["health_score"] if selected_app else None,
         "cpu_percent": latest_metric["cpu_percent"] if latest_metric else None,
@@ -85,10 +94,19 @@ def get_dashboard_overview(
         "error_rate_percent": latest_metric["error_rate_percent"] if latest_metric else None,
         "availability_percent": latest_metric["availability_percent"] if latest_metric else None,
         "active_incidents": len([i for i in incidents if i["status"] in ("open", "investigating")]),
+        "total_incidents": len(incidents),
+        "critical_high_incidents": sev_counts["critical"] + sev_counts["high"],
+        "security_config_incidents": sum(
+            cnt for cat, cnt in cat_counts.items()
+            if any(k in cat.lower() for k in ("security", "dependency", "configuration"))
+        ),
+        "dependencies_count": len(selected_app.get("dependencies") or []) if selected_app else 0,
+        "structure_count": len(selected_app.get("project_structure") or []) if selected_app else 0,
+        "api_specs_count": len(selected_app.get("api_specs") or []) if selected_app else 0,
         "total_workspace_incidents": all_open,
         "evidence_records": total_evidence,
         "generated_reports": total_reports,
-        "data_origin": "WORKSPACE TELEMETRY" if (selected_app and selected_app["is_demo"]) else ("REAL MONITORING" if (selected_app and selected_app["monitoring_available"]) else "UNAVAILABLE"),
+        "data_origin": "WORKSPACE TELEMETRY" if (selected_app and selected_app["is_demo"]) else ("REAL MONITORING" if (selected_app and selected_app["monitoring_available"]) else "STATIC SOURCE SCAN"),
     }
 
     return {
@@ -96,6 +114,14 @@ def get_dashboard_overview(
         "applications_count": len(apps),
         "kpis": kpis,
         "metrics_series": metrics,
+        "incidents_by_severity": [
+            {"name": k.title(), "count": v}
+            for k, v in sev_counts.items()
+        ],
+        "incidents_by_category": [
+            {"name": k, "count": v}
+            for k, v in sorted(cat_counts.items(), key=lambda x: -x[1])[:6]
+        ],
         "anomalies_count": len(anomalies),
         "recent_incidents": incidents[:6],
         "recent_alerts": [

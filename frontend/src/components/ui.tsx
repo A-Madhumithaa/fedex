@@ -55,8 +55,9 @@ export function VerificationBadge({ status }: { status: string }) {
 export function DataOriginBadge({ isDemo, unavailable = false }: { isDemo?: boolean; unavailable?: boolean }) {
   if (unavailable) {
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-slate-500/20 text-slate-300 border border-slate-500/30">
-        Unavailable
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/35">
+        <ShieldCheck className="w-3 h-3" />
+        Source Scan
       </span>
     );
   }

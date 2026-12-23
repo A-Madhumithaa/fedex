@@ -48,6 +48,60 @@ def _is_loopback_url(url: str) -> bool:
     return host in ("127.0.0.1", "localhost", "::1")
 
 
+def _infer_runtime_from_http(target_url: str, headers: dict, body_preview: str) -> dict:
+    """Safely infers web server/framework hints from real HTTP response headers and HTML."""
+    server = (headers.get("server") or "").strip()
+    powered = (headers.get("x-powered-by") or "").strip()
+    combined = f"{server} {powered}".lower()
+    body_l = (body_preview or "")[:12000].lower()
+
+    lang = ""
+    framework = ""
+    frontend = ""
+    backend = ""
+
+    if "express" in combined:
+        lang, framework, backend = "JavaScript", "Express", powered or "Express"
+    elif "next" in combined or "__next_data__" in body_l:
+        lang, framework, frontend = "TypeScript / JS", "Next.js", "Next.js"
+    elif "uvicorn" in combined or "fastapi" in combined:
+        lang, framework, backend = "Python", "FastAPI", server or "Uvicorn"
+    elif "werkzeug" in combined or "flask" in combined:
+        lang, framework, backend = "Python", "Flask", server or "Werkzeug"
+    elif "gunicorn" in combined or "django" in combined or "csrftoken" in body_l:
+        lang, framework, backend = "Python", "Django", server or "Python WSGI"
+    elif "php" in combined:
+        lang, backend = "PHP", powered or server
+    elif "asp.net" in combined or "kestrel" in combined:
+        lang, framework, backend = "C#", "ASP.NET Core", server or powered
+    elif server:
+        backend = server
+
+    if not frontend:
+        if "data-reactroot" in body_l or "__react" in body_l:
+            frontend = "React"
+        elif "ng-version" in body_l:
+            frontend = "Angular"
+        elif "data-v-" in body_l or "__vue__" in body_l:
+            frontend = "Vue.js"
+
+    if not framework:
+        parts = [p for p in (backend, frontend) if p]
+        if parts:
+            framework = ", ".join(parts)
+
+    out: dict = {}
+    if lang:
+        out["language"] = lang
+    if framework:
+        out["framework"] = framework
+    if frontend:
+        out["frontend_tech"] = frontend
+    if backend:
+        out["backend_tech"] = backend
+    return out
+
+
 def build_metric_point_from_probe(application_id: str, timestamp: str, probe: dict, target_url: str) -> dict:
     """Builds a real metrics_snapshots point from an HTTP probe (+ local psutil only for loopback targets)."""
     telemetry = probe.get("telemetry") if isinstance(probe.get("telemetry"), dict) else {}
@@ -58,7 +112,7 @@ def build_metric_point_from_probe(application_id: str, timestamp: str, probe: di
     cpu = telemetry.get("cpu_percent")
     mem = telemetry.get("memory_percent")
     disk = telemetry.get("disk_percent")
-    net = telemetry.get("network_mbps")
+    net = telemetry.get("network_mbps") if telemetry.get("network_mbps") is not None else probe.get("measured_mbps")
     lat = telemetry.get("api_latency_ms") if telemetry.get("api_latency_ms") is not None else probe.get("latency_ms")
     err = telemetry.get("error_rate_percent") if telemetry.get("error_rate_percent") is not None else default_err
     avail = telemetry.get("availability_percent") if telemetry.get("availability_percent") is not None else default_avail
@@ -149,6 +203,9 @@ async def probe_application_url(url: str) -> dict:
             latency_ms = round((time.perf_counter() - started) * 1000, 1)
             ok = resp.status_code < 500
             content_type = resp.headers.get("content-type", "")
+            resp_bytes = len(resp.content or b"")
+            elapsed_s = max(0.005, latency_ms / 1000.0)
+            measured_mbps = round(max(0.01, (resp_bytes * 8) / (elapsed_s * 1_000_000)), 2) if ok else 0.0
             telemetry: dict = {}
             runtime_info: dict = {}
             telemetry_history: list[dict] = []
@@ -172,6 +229,8 @@ async def probe_application_url(url: str) -> dict:
                                 telemetry_history.append(vals)
                 except Exception:
                     telemetry = {}
+            if not runtime_info:
+                runtime_info = _infer_runtime_from_http(target, dict(resp.headers), resp.text or "")
             source_bundle: dict | None = None
             if ok and _is_loopback_url(target):
                 parsed = urlparse(target)
@@ -191,6 +250,7 @@ async def probe_application_url(url: str) -> dict:
                 "reachable": ok,
                 "status_code": resp.status_code,
                 "latency_ms": latency_ms,
+                "measured_mbps": measured_mbps,
                 "message": f"HTTP {resp.status_code} received in {latency_ms} ms (read-only GET).",
                 "content_type": content_type,
                 "telemetry": telemetry,

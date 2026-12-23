@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import {
-  AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, LineChart, Line,
+  AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, LineChart, Line, BarChart, Bar, Cell,
 } from 'recharts';
 import {
   RefreshCw, Activity, AlertTriangle, ShieldCheck, Cpu, HardDrive,
-  Network, Clock, ArrowRight, Bot, FileText, Layers,
+  Network, Clock, ArrowRight, Bot, FileText, Layers, Package, Code2,
 } from 'lucide-react';
 import { api } from '../services/api';
 import type { Application, PageRoute } from '../types';
@@ -154,54 +154,75 @@ export function DashboardPage({
             </GlassCard>
 
             <div className="xl:col-span-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-              {[
-                { label: 'CPU Usage', val: kpis.cpu_percent, unit: '%', icon: Cpu, warn: (kpis.cpu_percent || 0) >= 85, tip: 'Processor load. High sustained CPU slows user requests.' },
-                { label: 'Memory', val: kpis.memory_percent, unit: '%', icon: Activity, warn: (kpis.memory_percent || 0) >= 85, tip: 'RAM footprint. Rising memory can indicate a leak.' },
-                { label: 'API Latency', val: kpis.api_latency_ms, unit: ' ms', icon: Clock, warn: (kpis.api_latency_ms || 0) >= 450, tip: 'Average response delay for incoming API calls.' },
-                { label: 'Error Rate', val: kpis.error_rate_percent, unit: '%', icon: AlertTriangle, warn: (kpis.error_rate_percent || 0) >= 5, tip: 'Percentage of requests returning failures.' },
-                { label: 'Disk Usage', val: kpis.disk_percent, unit: '%', icon: HardDrive, warn: (kpis.disk_percent || 0) >= 85, tip: 'Storage consumption across application volumes.' },
-                { label: 'Network', val: kpis.network_mbps, unit: ' Mbps', icon: Network, warn: false, tip: 'Approximate observed network throughput.' },
-                { label: 'Availability', val: kpis.availability_percent, unit: '%', icon: ShieldCheck, warn: (kpis.availability_percent || 100) < 99, tip: 'Percentage of time the service responded successfully.' },
-                { label: 'Evidence Stored', val: kpis.evidence_records, unit: '', icon: FileText, warn: false, tip: 'Traceable evidence records backing diagnoses.' },
-              ].map((m) => (
-                <GlassCard key={m.label} hover className={`p-4 ${m.warn ? 'border-rose-500/45 bg-rose-500/5' : ''}`}>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] text-slate-400 flex items-center">
-                      {m.label}
-                      <InfoTip text={m.tip} />
-                    </span>
-                    <m.icon className={`w-4 h-4 ${m.warn ? 'text-rose-300' : 'text-cyan-300/80'}`} />
-                  </div>
-                  <div className={`font-display text-2xl font-bold mt-2 ${m.warn ? 'text-rose-200' : 'text-white'}`}>
-                    {m.val === null || m.val === undefined ? (
-                      <span className="text-sm font-normal text-slate-500">Unavailable</span>
-                    ) : (
-                      <>
-                        {m.val}
-                        <span className="text-xs font-medium text-slate-400">{m.unit}</span>
-                      </>
-                    )}
-                  </div>
-                </GlassCard>
-              ))}
+              {(() => {
+                const hasHost = kpis.cpu_percent !== null && kpis.cpu_percent !== undefined;
+                const hasHttp = kpis.api_latency_ms !== null && kpis.api_latency_ms !== undefined;
+                const cards = hasHost
+                  ? [
+                      { label: 'CPU Usage', val: kpis.cpu_percent, unit: '%', icon: Cpu, warn: (kpis.cpu_percent || 0) >= 85, tip: 'Processor load. High sustained CPU slows user requests.' },
+                      { label: 'Memory', val: kpis.memory_percent, unit: '%', icon: Activity, warn: (kpis.memory_percent || 0) >= 85, tip: 'RAM footprint. Rising memory can indicate a leak.' },
+                      { label: 'API Latency', val: kpis.api_latency_ms, unit: ' ms', icon: Clock, warn: (kpis.api_latency_ms || 0) >= 450, tip: 'Average response delay for incoming API calls.' },
+                      { label: 'Error Rate', val: kpis.error_rate_percent, unit: '%', icon: AlertTriangle, warn: (kpis.error_rate_percent || 0) >= 5, tip: 'Percentage of requests returning failures.' },
+                      { label: 'Disk Usage', val: kpis.disk_percent, unit: '%', icon: HardDrive, warn: (kpis.disk_percent || 0) >= 85, tip: 'Storage consumption across application volumes.' },
+                      { label: 'Network', val: kpis.network_mbps, unit: ' Mbps', icon: Network, warn: false, tip: 'Approximate observed network throughput.' },
+                      { label: 'Availability', val: kpis.availability_percent, unit: '%', icon: ShieldCheck, warn: (kpis.availability_percent || 100) < 99, tip: 'Percentage of time the service responded successfully.' },
+                      { label: 'Evidence Stored', val: kpis.evidence_records, unit: '', icon: FileText, warn: false, tip: 'Traceable evidence records backing diagnoses.' },
+                    ]
+                  : hasHttp
+                  ? [
+                      { label: 'API Latency', val: kpis.api_latency_ms, unit: ' ms', icon: Clock, warn: (kpis.api_latency_ms || 0) >= 450, tip: 'Measured HTTP round-trip response time.' },
+                      { label: 'Availability', val: kpis.availability_percent, unit: '%', icon: ShieldCheck, warn: (kpis.availability_percent || 100) < 99, tip: 'Successful HTTP response availability.' },
+                      { label: 'Error Rate', val: kpis.error_rate_percent, unit: '%', icon: AlertTriangle, warn: (kpis.error_rate_percent || 0) >= 5, tip: 'Percentage of probed requests returning errors.' },
+                      { label: 'Network', val: kpis.network_mbps, unit: ' Mbps', icon: Network, warn: false, tip: 'Measured HTTP response transfer rate.' },
+                      { label: 'Active Incidents', val: kpis.active_incidents ?? 0, unit: '', icon: AlertTriangle, warn: (kpis.active_incidents || 0) > 0, tip: 'Open or investigating incidents for this application.' },
+                      { label: 'Dependencies', val: kpis.dependencies_count ?? 0, unit: '', icon: Package, warn: false, tip: 'Declared packages indexed from manifests.' },
+                      { label: 'Agent Sessions', val: data?.agent_activity?.sessions_count ?? 0, unit: '', icon: Bot, warn: false, tip: 'Multi-agent investigations run on this app.' },
+                      { label: 'Evidence Stored', val: kpis.evidence_records ?? 0, unit: '', icon: FileText, warn: false, tip: 'Traceable evidence records backing diagnoses.' },
+                    ]
+                  : [
+                      { label: 'Active Incidents', val: kpis.active_incidents ?? 0, unit: '', icon: AlertTriangle, warn: (kpis.active_incidents || 0) > 0, tip: 'Open or investigating findings detected in this app.' },
+                      { label: 'Critical / High', val: kpis.critical_high_incidents ?? 0, unit: '', icon: ShieldCheck, warn: (kpis.critical_high_incidents || 0) > 0, tip: 'High-priority security or reliability flaws.' },
+                      { label: 'Security & Config', val: kpis.security_config_incidents ?? 0, unit: '', icon: Code2, warn: (kpis.security_config_incidents || 0) > 0, tip: 'Security, dependency, and configuration findings.' },
+                      { label: 'Dependencies', val: kpis.dependencies_count ?? 0, unit: '', icon: Package, warn: false, tip: 'Declared packages parsed from project manifests.' },
+                      { label: 'Indexed Modules', val: kpis.structure_count ?? 0, unit: '', icon: Layers, warn: false, tip: 'Top-level directories and manifest files indexed.' },
+                      { label: 'API Specs', val: kpis.api_specs_count ?? 0, unit: '', icon: Network, warn: false, tip: 'OpenAPI, Swagger, GraphQL, or gRPC specs detected.' },
+                      { label: 'Primary Stack', val: app.primary_language || 'Detected', unit: '', icon: Cpu, warn: false, tip: 'Primary programming language verified from files.' },
+                      { label: 'Evidence Stored', val: kpis.evidence_records ?? 0, unit: '', icon: FileText, warn: false, tip: 'Traceable evidence records backing diagnoses.' },
+                    ];
+                return cards.map((m) => (
+                  <GlassCard key={m.label} hover className={`p-4 ${m.warn ? 'border-rose-500/45 bg-rose-500/5' : ''}`}>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] text-slate-400 flex items-center">
+                        {m.label}
+                        <InfoTip text={m.tip} />
+                      </span>
+                      <m.icon className={`w-4 h-4 ${m.warn ? 'text-rose-300' : 'text-cyan-300/80'}`} />
+                    </div>
+                    <div className={`font-display text-2xl font-bold mt-2 truncate ${m.warn ? 'text-rose-200' : 'text-white'}`}>
+                      {m.val ?? 0}
+                      <span className="text-xs font-medium text-slate-400">{m.unit}</span>
+                    </div>
+                  </GlassCard>
+                ));
+              })()}
             </div>
           </div>
 
           {/* Charts Row */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <GlassCard className="p-5">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h3 className="font-display text-sm font-semibold text-white">CPU & Memory Telemetry</h3>
-                  <p className="text-[11px] text-slate-400">
-                    {series.length ? (app.is_demo ? 'Resource utilization trajectory with anomaly window highlighted.' : 'Verified runtime telemetry snapshots.') : 'No runtime monitoring stream connected yet.'}
-                  </p>
+            {series.some((s: any) => s.cpu_percent !== null && s.cpu_percent !== undefined) ? (
+              <GlassCard className="p-5">
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 className="font-display text-sm font-semibold text-white">CPU & Memory Telemetry</h3>
+                    <p className="text-[11px] text-slate-400">
+                      {app.is_demo ? 'Resource utilization trajectory with anomaly window highlighted.' : 'Verified runtime telemetry snapshots.'}
+                    </p>
+                  </div>
+                  <button onClick={() => onNavigate('monitoring')} className="text-xs text-cyan-300 hover:underline">
+                    Expand
+                  </button>
                 </div>
-                <button onClick={() => onNavigate('monitoring')} className="text-xs text-cyan-300 hover:underline">
-                  Expand
-                </button>
-              </div>
-              {series.length ? (
                 <div className="h-60">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={series}>
@@ -224,26 +245,50 @@ export function DashboardPage({
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
-              ) : (
-                <div className="h-60 flex items-center justify-center text-xs text-slate-400">
-                  Telemetry unavailable for this source-only app. Connect a URL or Prometheus API to stream live metrics.
+              </GlassCard>
+            ) : (
+              <GlassCard className="p-5">
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 className="font-display text-sm font-semibold text-white">Detected Findings by Severity</h3>
+                    <p className="text-[11px] text-slate-400">Real breakdown of verified static & probe findings for {app.name}.</p>
+                  </div>
+                  <button onClick={() => onNavigate('incidents')} className="text-xs text-cyan-300 hover:underline">
+                    View Incidents
+                  </button>
                 </div>
-              )}
-            </GlassCard>
+                <div className="h-60">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={data?.incidents_by_severity || []}>
+                      <CartesianGrid stroke="rgba(148,163,184,0.14)" strokeDasharray="3 3" vertical={false} />
+                      <XAxis dataKey="name" tick={{ fill: '#4F4035', fontSize: 11 }} />
+                      <YAxis allowDecimals={false} tick={{ fill: '#4F4035', fontSize: 11 }} />
+                      <Tooltip />
+                      <Bar dataKey="count" name="Incidents" radius={[8, 8, 0, 0]} maxBarSize={44}>
+                        {(data?.incidents_by_severity || []).map((entry: any) => {
+                          const c = entry.name === 'Critical' ? '#DC2626' : entry.name === 'High' ? '#EA580C' : entry.name === 'Medium' ? '#D97706' : '#0EA5E9';
+                          return <Cell key={entry.name} fill={c} />;
+                        })}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </GlassCard>
+            )}
 
-            <GlassCard className="p-5">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h3 className="font-display text-sm font-semibold text-white">API Latency & Error Rate</h3>
-                  <p className="text-[11px] text-slate-400">Detects slow endpoints and sudden HTTP failure surges.</p>
+            {series.length ? (
+              <GlassCard className="p-5">
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 className="font-display text-sm font-semibold text-white">API Latency & Error Rate</h3>
+                    <p className="text-[11px] text-slate-400">Detects slow endpoints and sudden HTTP failure surges.</p>
+                  </div>
+                  {data?.anomalies_count > 0 && (
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/35">
+                      {data.anomalies_count} Anomaly Window(s)
+                    </span>
+                  )}
                 </div>
-                {data?.anomalies_count > 0 && (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/35">
-                    {data.anomalies_count} Anomaly Window(s)
-                  </span>
-                )}
-              </div>
-              {series.length ? (
                 <div className="h-60">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={series}>
@@ -257,12 +302,31 @@ export function DashboardPage({
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
-              ) : (
-                <div className="h-60 flex items-center justify-center text-xs text-slate-400">
-                  No API probe latency series recorded yet.
+              </GlassCard>
+            ) : (
+              <GlassCard className="p-5">
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 className="font-display text-sm font-semibold text-white">Findings by Failure Domain</h3>
+                    <p className="text-[11px] text-slate-400">Distribution of detected flaws across security, bugs, config, and dependencies.</p>
+                  </div>
+                  <button onClick={() => onNavigate('applications')} className="text-xs text-cyan-300 hover:underline">
+                    View Profile
+                  </button>
                 </div>
-              )}
-            </GlassCard>
+                <div className="h-60">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={data?.incidents_by_category || []} layout="vertical" margin={{ left: 16 }}>
+                      <CartesianGrid stroke="rgba(148,163,184,0.14)" strokeDasharray="3 3" horizontal={false} />
+                      <XAxis type="number" allowDecimals={false} tick={{ fill: '#4F4035', fontSize: 11 }} />
+                      <YAxis type="category" dataKey="name" width={135} tick={{ fill: '#4F4035', fontSize: 10.5 }} />
+                      <Tooltip />
+                      <Bar dataKey="count" name="Findings" fill="#B87343" radius={[0, 6, 6, 0]} maxBarSize={22} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </GlassCard>
+            )}
           </div>
 
           {/* Bottom Grid: Recent Incidents + Agent Activity + Connected Registry */}
