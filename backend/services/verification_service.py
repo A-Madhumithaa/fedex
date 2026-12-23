@@ -95,10 +95,38 @@ def verify_investigation(
             "note": f"Supported by {len(distinct_sources)} distinct source system(s); confidence {round(confidence * 100)}%.",
         })
 
+    # Explicit triage verdict: Real Incident vs Likely Real vs Possible False Alarm vs Insufficient Evidence
+    sev = (incident.get("severity") or "medium").lower()
+    comp_l = (incident.get("affected_component") or "").lower()
+    title_l = (incident.get("title") or "").lower()
+    is_test_fixture = any(k in comp_l for k in ("test/", "tests/", "__tests__", ".spec.", ".test.", "mock", "fixture"))
+    is_low_noise = sev in ("low", "informational") and any(k in title_l for k in ("console.log", "select *", "lockfile", "generic bare exception"))
+
+    if total_ev == 0:
+        triage_verdict = "insufficient_evidence"
+        triage_reason = "No corroborating evidence records are stored yet; cannot classify as a real incident or false alarm."
+    elif conflicting_ev and len(conflicting_ev) >= len(verified_ev):
+        triage_verdict = "possible_false_alarm"
+        triage_reason = f"{len(conflicting_ev)} conflicting evidence record(s) outweigh confirmed records; human review advised to rule out a false alarm."
+    elif is_test_fixture and incident.get("finding_type") == "confirmed_tool_finding":
+        triage_verdict = "possible_false_alarm"
+        triage_reason = f"Flagged component '{incident.get('affected_component')}' appears to be a test/mock path; verify production reachability before escalating."
+    elif is_low_noise:
+        triage_verdict = "likely_real"
+        triage_reason = f"Real {sev}-severity hygiene/configuration finding verified by static scan, but low operational urgency."
+    elif (verified_ev or len(distinct_sources) >= 2) and confidence >= 0.65:
+        triage_verdict = "real_incident"
+        triage_reason = f"Corroborated across {len(distinct_sources)} source system(s) with {len(verified_ev)} verified record(s) and {round(confidence * 100)}% confidence."
+    else:
+        triage_verdict = "likely_real"
+        triage_reason = f"Signal supported by {total_ev} evidence record(s), though additional telemetry or change logs would raise certainty."
+
     return {
         "id": f"VER-{uuid.uuid4().hex[:8].upper()}",
         "overall_status": overall,
         "confidence_score": confidence,
+        "triage_verdict": triage_verdict,
+        "triage_reason": triage_reason,
         "confidence_breakdown": {
             "evidence_volume": {"score": round(evidence_volume_score * 100), "weight_percent": 30, "detail": f"{total_ev} evidence record(s) collected (target 6+)"},
             "source_diversity": {"score": round(source_diversity_score * 100), "weight_percent": 25, "detail": f"{len(distinct_sources)} distinct source system(s)"},

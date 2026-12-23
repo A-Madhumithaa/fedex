@@ -168,19 +168,19 @@ function CausalEnergyNode({ data }: any) {
 
       <div className={`relative z-10 h-full flex flex-col justify-between ${theme.shape === 'hex' ? 'px-7 py-5' : 'px-5 py-5'}`}>
         <div>
-          <div className="text-[9px] font-bold tracking-[0.09em] uppercase truncate" style={{ color: theme.textAccent }}>
+          <div className="text-[10px] font-extrabold tracking-[0.08em] uppercase truncate" style={{ color: '#FFFFFF', textShadow: '0 1px 2px rgba(0,0,0,0.95)' }}>
             {theme.label}
           </div>
-          <div className="font-display font-bold text-[12.5px] text-[#F0F2E9] leading-tight mt-1 line-clamp-2">
+          <div className="font-display font-extrabold text-[14px] leading-tight mt-1.5 line-clamp-2" style={{ color: '#FFFFFF', textShadow: '0 1px 2px rgba(0,0,0,0.95)' }}>
             {data.label}
           </div>
-          <div className="text-[10.5px] text-[#B8C6B4] leading-snug mt-1 line-clamp-2">
+          <div className="text-[12px] font-semibold leading-snug mt-1 line-clamp-2" style={{ color: '#FFFFFF', textShadow: '0 1px 2px rgba(0,0,0,0.95)' }}>
             {data.condition}
           </div>
         </div>
 
         <div className="flex items-end justify-between gap-2 pt-1">
-          <span className="text-[10px] font-mono text-[#F0F2E9]/85">Evidence: {evCount} Linked</span>
+          <span className="text-[11px] font-extrabold font-mono" style={{ color: '#FFFFFF', textShadow: '0 1px 2px rgba(0,0,0,0.95)' }}>Evidence: {evCount} Linked</span>
           <MiniVisual kind={kind} stroke={theme.stroke} />
         </div>
       </div>

@@ -236,14 +236,81 @@ def detect_anomalies_from_metrics(application_id: str, latest: dict, is_demo: bo
                 is_demo=is_demo,
             )
         )
+    disk = latest.get("disk_percent")
+    if disk is not None and disk >= 85.0:
+        created.append(
+            create_incident(
+                application_id=application_id,
+                title=f"High Disk Utilization ({disk}%)",
+                description=f"Disk consumption reached {disk}%, exceeding the 85% storage threshold.",
+                category="Performance Issues",
+                severity="critical" if disk >= 94 else "high",
+                affected_component="Host Storage / Disk",
+                detection_source="metrics_anomaly_detector",
+                finding_type="observed_runtime_problem",
+                plain_explanation=f"Storage usage is at {disk}%. Running out of disk space can crash databases or block log writes.",
+                initial_evidence=[{"description": f"Disk usage reading of {disk}% recorded", "source": latest.get("source_label", "metrics"), "snippet": f"disk_percent={disk}", "type": "metric"}],
+                is_demo=is_demo,
+            )
+        )
+    avail = latest.get("availability_percent")
+    if avail is not None and avail < 99.0:
+        created.append(
+            create_incident(
+                application_id=application_id,
+                title=f"Service Availability Degradation ({avail}%)",
+                description=f"Observed service availability dropped to {avail}% (target SLA: >= 99.0%).",
+                category="Service Failures",
+                severity="critical" if avail < 95.0 else "high",
+                affected_component="Service Endpoint / Runtime",
+                detection_source="metrics_anomaly_detector",
+                finding_type="observed_runtime_problem",
+                plain_explanation=f"Only {avail}% of checks succeeded cleanly, indicating downtime or failing responses.",
+                initial_evidence=[{"description": f"Availability dropped to {avail}%", "source": latest.get("source_label", "metrics"), "snippet": f"availability_percent={avail}", "type": "metric"}],
+                is_demo=is_demo,
+            )
+        )
+    net = latest.get("network_mbps")
+    if net is not None and net >= 500.0:
+        created.append(
+            create_incident(
+                application_id=application_id,
+                title=f"High Network Throughput Spike ({net} Mbps)",
+                description=f"Network throughput reached {net} Mbps, exceeding the 500 Mbps alert threshold.",
+                category="Network Issues",
+                severity="high",
+                affected_component="Network Interface / Egress",
+                detection_source="metrics_anomaly_detector",
+                finding_type="observed_runtime_problem",
+                plain_explanation=f"Network traffic spiked to {net} Mbps, which can saturate bandwidth or indicate retry storms.",
+                initial_evidence=[{"description": f"Network reading of {net} Mbps recorded", "source": latest.get("source_label", "metrics"), "snippet": f"network_mbps={net}", "type": "metric"}],
+                is_demo=is_demo,
+            )
+        )
     return created
 
 
-def create_incidents_from_static_findings(application_id: str, findings: list[dict], max_create: int = 8) -> tuple[list[dict], int]:
-    """Creates deduplicated incidents from verified static scanner findings."""
+def create_incidents_from_static_findings(application_id: str, findings: list[dict], max_create: int = 20) -> tuple[list[dict], int]:
+    """Creates deduplicated incidents prioritizing severity and full category coverage."""
+    sev_rank = {"critical": 0, "high": 1, "medium": 2, "low": 3, "informational": 4}
+    ranked = sorted(findings, key=lambda item: sev_rank.get(str(item.get("severity", "medium")).lower(), 2))
+
+    # First pass: take the highest-severity finding from each distinct category so none are missed
+    ordered: list[dict] = []
+    seen_cats: set[str] = set()
+    leftovers: list[dict] = []
+    for f in ranked:
+        cat = str(f.get("category", "General"))
+        if cat not in seen_cats:
+            seen_cats.add(cat)
+            ordered.append(f)
+        else:
+            leftovers.append(f)
+    ordered.extend(leftovers)
+
     created: list[dict] = []
     deduped = 0
-    for f in findings[:max_create]:
+    for f in ordered[:max_create]:
         scanner = f.get("scanner_name", "NEXORA Built-in Read-Only Static Scanner")
         res = create_incident(
             application_id=application_id,

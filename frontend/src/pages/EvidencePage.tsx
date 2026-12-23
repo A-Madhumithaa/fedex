@@ -50,15 +50,15 @@ export function EvidencePage({
       {/* KPI Strip */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         {[
-          ['Total Evidence', counts.total || 0, 'text-white'],
-          ['Verified', counts.verified || 0, 'text-emerald-300'],
-          ['Partially Verified', counts.partially_verified || 0, 'text-cyan-300'],
-          ['Conflicting', counts.conflicting || 0, 'text-rose-300'],
-          ['Insufficient', counts.insufficient_evidence || 0, 'text-amber-300'],
-        ].map(([label, val, cls]) => (
-          <GlassCard key={String(label)} className="p-4">
-            <div className="text-[11px] text-slate-400">{label}</div>
-            <div className={`font-display text-2xl font-bold mt-1 ${cls}`}>{val}</div>
+          ['Total Evidence', counts.total || 0, 'evidence-kpi-total', 'text-[#22333B]'],
+          ['Verified', counts.verified || 0, 'evidence-kpi-verified', 'text-[#2F6B58]'],
+          ['Partially Verified', counts.partially_verified || 0, 'evidence-kpi-partial', 'text-[#8A693C]'],
+          ['Conflicting', counts.conflicting || 0, 'evidence-kpi-conflicting', 'text-[#A12D3F]'],
+          ['Insufficient', counts.insufficient_evidence || 0, 'evidence-kpi-insufficient', 'text-[#9A681F]'],
+        ].map(([label, val, stateClass, textClass]) => (
+          <GlassCard key={String(label)} className={`evidence-kpi p-4 ${stateClass}`}>
+            <div className="evidence-kpi-label text-[11px]">{label}</div>
+            <div className={`evidence-kpi-value font-display text-2xl font-extrabold mt-1 ${textClass}`}>{val}</div>
           </GlassCard>
         ))}
       </div>

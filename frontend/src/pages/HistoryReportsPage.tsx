@@ -80,7 +80,7 @@ export function HistoryReportsPage({
             <select value={genIncidentId} onChange={(e) => setGenIncidentId(e.target.value)} className="rounded-xl bg-navy-950 border border-slate-700 px-3 py-2 text-xs text-white max-w-[230px]">
               {incidents.map((inc) => <option key={inc.id} value={inc.id}>{inc.id} — {inc.title.slice(0, 32)}</option>)}
             </select>
-            <button disabled={busy || !genIncidentId} onClick={handleGenerate} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-xs font-semibold text-white shadow-glowCyan disabled:opacity-50">
+            <button disabled={busy || !genIncidentId} onClick={handleGenerate} className="report-primary-action inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold disabled:opacity-50">
               {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileDown className="w-3.5 h-3.5" />}
               Generate PDF Report
             </button>
@@ -112,7 +112,7 @@ export function HistoryReportsPage({
                       <div className="text-[11px] text-slate-400 mt-1">{rep.application_id} · {formatTime(rep.created_at)}</div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <a href={rep.download_url} target="_blank" rel="noreferrer" className="flex-1 text-center py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25">
+                      <a href={rep.download_url} target="_blank" rel="noreferrer" className="report-download-action flex-1 text-center py-1.5 rounded-lg text-xs font-extrabold">
                         Download PDF
                       </a>
                       <button onClick={() => onOpenIncident(rep.incident_id)} className="px-3 py-1.5 rounded-lg border border-slate-700 text-xs text-slate-300 hover:text-white">

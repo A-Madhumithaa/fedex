@@ -38,16 +38,16 @@ export const AGENT_VISUAL_MAP: Record<string, { color: string; glow: string; ico
 function SupervisorGraphNode({ data }: any) {
   return (
     <div
-      className="relative px-5 py-3 rounded-2xl border-2 border-[#E5A36B] bg-gradient-to-r from-[#2c2115] via-[#1c232b] to-[#173628] flex items-center gap-3.5 min-w-[235px]"
+      className="relative px-5 py-3 rounded-2xl border-2 border-[#C7A17A] bg-[#22333B] flex items-center gap-3.5 min-w-[235px]"
       style={{ boxShadow: '0 0 32px rgba(229,163,107,0.42), 0 0 56px rgba(56,189,248,0.14)' }}
     >
       <Handle type="source" position={Position.Bottom} className="!opacity-0 !w-2 !h-2" />
-      <div className="w-11 h-11 rounded-xl bg-[#E5A36B]/22 border border-[#E5A36B]/70 flex items-center justify-center text-[#F0CFAF] shrink-0 shadow-[0_0_16px_rgba(229,163,107,0.46)]">
+      <div className="w-11 h-11 rounded-xl bg-[#C7A17A]/20 border-2 border-[#C7A17A]/80 flex items-center justify-center text-[#FFFFFF] shrink-0">
         <UserCheck className="w-6 h-6" />
       </div>
       <div className="text-left">
-        <div className="font-display font-bold text-sm text-[#F0F2E9] leading-tight">Supervisor Agent</div>
-        <div className="text-[11px] text-[#E5A36B] mt-0.5">{data.subtitle}</div>
+        <div className="font-display font-extrabold text-sm text-[#FFFFFF] leading-tight">Supervisor Agent</div>
+        <div className="text-[11px] font-semibold text-[#C7A17A] mt-1">{data.subtitle}</div>
       </div>
     </div>
   );
@@ -61,7 +61,7 @@ function SpecialistGraphNode({ data }: any) {
 
   return (
     <div
-      className={`relative px-4 py-3.5 rounded-2xl border bg-gradient-to-b from-[#141E26]/95 to-[#0B1117]/98 cursor-pointer transition-all duration-200 w-[166px] text-center ${
+      className={`relative px-4 py-3.5 rounded-2xl border-2 bg-[#22333B] cursor-pointer transition-all duration-200 w-[166px] text-center ${
         selected ? 'scale-[1.05]' : 'hover:scale-[1.03]'
       }`}
       style={{
@@ -87,8 +87,8 @@ function SpecialistGraphNode({ data }: any) {
       >
         <Icon className="w-5 h-5" />
       </div>
-      <div className="font-display font-bold text-xs text-[#F0F2E9] leading-tight truncate">{data.shortName}</div>
-      <div className="text-[10px] text-[#B6C4CF] mt-1 leading-snug line-clamp-2 min-h-[28px]">{data.shortFinding}</div>
+      <div className="font-display font-extrabold text-[13px] text-[#FFFFFF] leading-tight truncate">{data.shortName}</div>
+      <div className="text-[10.5px] font-semibold text-[#EFF3F1] mt-1.5 leading-snug line-clamp-2 min-h-[32px]">{data.shortFinding}</div>
     </div>
   );
 }
@@ -96,7 +96,7 @@ function SpecialistGraphNode({ data }: any) {
 function RootCauseGraphNode({ data }: any) {
   return (
     <div
-      className="relative px-5 py-3 rounded-2xl border-2 border-[#ef4444] bg-gradient-to-r from-[#361317] via-[#1c161b] to-[#361317] flex items-center gap-3.5 min-w-[275px] max-w-[330px] cursor-pointer hover:scale-[1.03] transition-transform"
+      className="relative px-5 py-3 rounded-2xl border-2 border-[#ef4444] bg-[#22333B] flex items-center gap-3.5 min-w-[275px] max-w-[330px] cursor-pointer hover:scale-[1.03] transition-transform"
       style={{ boxShadow: '0 0 30px rgba(239,68,68,0.45)' }}
     >
       <Handle type="target" position={Position.Top} className="!opacity-0 !w-2 !h-2" />
@@ -104,8 +104,8 @@ function RootCauseGraphNode({ data }: any) {
         <AlertTriangle className="w-5 h-5" />
       </div>
       <div className="min-w-0 flex-1 text-left">
-        <div className="font-display font-bold text-sm text-[#F0F2E9] leading-tight">Root Cause Identified</div>
-        <div className="text-[11px] text-red-300 truncate mt-0.5">{data.label}</div>
+        <div className="font-display font-extrabold text-sm text-[#FFFFFF] leading-tight">Root Cause Identified</div>
+        <div className="text-[11px] font-semibold text-[#FFFFFF] truncate mt-1">{data.label}</div>
       </div>
       <span className="w-7 h-7 rounded-full bg-red-500/20 border border-red-400/50 flex items-center justify-center text-[#F0F2E9] shrink-0">
         <ArrowRight className="w-4 h-4" />

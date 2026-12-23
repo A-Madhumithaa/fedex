@@ -172,7 +172,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex bg-[#0A0F14] text-[#F0F2E9]">
+    <div id="app-shell" className="min-h-screen flex bg-[#0A0F14] text-[#F0F2E9]">
       {/* Mobile Sidebar Backdrop */}
       {sidebarOpen && <div onClick={() => setSidebarOpen(false)} className="fixed inset-0 bg-black/70 z-30 lg:hidden" />}
 
@@ -263,7 +263,7 @@ export default function App() {
           <div className="p-3 rounded-xl bg-[#0A0F14]/45 border border-[#26734D]/50 flex items-center justify-between gap-2">
             <div className="min-w-0">
               <div className="text-xs font-semibold text-[#F0F2E9] truncate">{user.name}</div>
-              <div className="text-[10px] text-[#A8C9B5] truncate">{user.role}</div>
+              <div className="user-role-label text-[10px] text-[#A8C9B5] truncate">{user.role}</div>
             </div>
             <button onClick={handleLogout} title="Sign out" className="p-1.5 rounded-lg text-[#C2D8C9] hover:text-rose-300 hover:bg-[#1E4F37]">
               <LogOut className="w-4 h-4" />
@@ -302,7 +302,7 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            <span className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] border ${wsLive ? 'bg-emerald-500/10 text-emerald-300 border-emerald-400/30' : 'bg-slate-800 text-slate-400 border-slate-700'}`}>
+            <span className={`live-stream-status hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] border ${wsLive ? 'bg-emerald-500/10 text-emerald-300 border-emerald-400/30' : 'bg-slate-800 text-slate-400 border-slate-700'}`}>
               <Wifi className="w-3 h-3" /> {wsLive ? 'Live Stream' : 'Sync Mode'}
             </span>
             <div className="hidden sm:block">

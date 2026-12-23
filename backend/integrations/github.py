@@ -91,31 +91,55 @@ async def fetch_repo_manifest_tree(owner: str, repo: str, branch: str = "main", 
     paths: list[str] = []
     manifest_names = {
         "package.json",
+        "package-lock.json",
+        "pnpm-lock.yaml",
+        "yarn.lock",
         "requirements.txt",
         "pyproject.toml",
+        "Pipfile",
         "pom.xml",
         "build.gradle",
+        "build.gradle.kts",
         "Dockerfile",
         "docker-compose.yml",
+        "docker-compose.yaml",
         "go.mod",
         "Cargo.toml",
+        "composer.json",
+        "Gemfile",
+        "pubspec.yaml",
         "openapi.json",
         "openapi.yaml",
+        "swagger.json",
+        "swagger.yaml",
+        ".env",
     }
+    code_exts = (".py", ".js", ".jsx", ".ts", ".tsx", ".java", ".kt", ".go", ".rs", ".php", ".rb", ".cs")
     try:
-        async with httpx.AsyncClient(timeout=12.0) as client:
+        async with httpx.AsyncClient(timeout=15.0) as client:
             r = await client.get(f"https://api.github.com/repos/{owner}/{repo}/git/trees/{branch}?recursive=1", headers=headers)
             if r.status_code != 200:
                 return {"paths": [], "files": {}, "error": f"GitHub tree HTTP {r.status_code}"}
-            tree = r.json().get("tree", [])[:300]
+            tree = r.json().get("tree", [])[:500]
             paths = [item["path"] for item in tree if item.get("path")]
+            # First fetch manifests/configs, then up to 25 source files for read-only static flaw scanning
+            manifest_items = []
+            code_items = []
             for item in tree:
                 p = item.get("path", "")
+                if item.get("type") != "blob":
+                    continue
+                if any(skip in p for skip in ("node_modules/", "dist/", "build/", "__pycache__/", ".min.")):
+                    continue
                 name = p.split("/")[-1]
-                if item.get("type") == "blob" and name in manifest_names and len(files) < 10:
-                    raw = await client.get(f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{p}", headers=headers)
-                    if raw.status_code == 200 and len(raw.text) < 200_000:
-                        files[p] = raw.text
+                if name in manifest_names or name.endswith(".csproj"):
+                    manifest_items.append(p)
+                elif p.lower().endswith(code_exts):
+                    code_items.append(p)
+            for p in manifest_items[:20] + code_items[:25]:
+                raw = await client.get(f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{p}", headers=headers)
+                if raw.status_code == 200 and len(raw.text) < 200_000:
+                    files[p] = raw.text
     except Exception as exc:
         return {"paths": paths, "files": files, "error": str(exc)}
     return {"paths": paths, "files": files, "error": None}

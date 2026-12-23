@@ -15,7 +15,7 @@ from security.secrets import store_secret
 from services.application_profiler import profile_from_files
 from services.scanner_service import get_available_scanners, list_scan_history, record_scan_history, scan_uploaded_zip_with_best_engines
 from services.bundle_loader import hydrate_application
-from services.data_collector import collect_local_system_metrics, get_app_metrics, probe_application_url, save_metric_point
+from services.data_collector import build_metric_point_from_probe, collect_local_system_metrics, get_app_metrics, probe_application_url, save_metric_point
 from services.incident_detector import create_incidents_from_static_findings, detect_anomalies_from_metrics
 
 router = APIRouter(prefix="/api/applications", tags=["applications"])
@@ -152,6 +152,7 @@ async def connect_application(body: ApplicationConnectRequest):
     monitoring_available = False
     health_score = 100.0
     health_status = "unknown"
+    pending_metric_points: list[dict] = []
 
     if body.connection_type == "github":
         ver = await verify_github_repository(body.repository_ref, body.branch, body.token or None)
@@ -165,6 +166,10 @@ async def connect_application(body: ApplicationConnectRequest):
                 if profile["primary_language"] == "Unknown" and ver.get("language"):
                     profile["primary_language"] = ver["language"]
             health_status = "healthy"
+            critical_or_high = sum(1 for f in profile.get("static_findings", []) if f["severity"] in ("critical", "high"))
+            if critical_or_high > 0:
+                health_score = round(max(42.0, 98.0 - critical_or_high * 8.0), 1)
+                health_status = "healthy" if health_score >= 85 else ("warning" if health_score >= 65 else "degraded")
         else:
             health_status = "unavailable"
 
@@ -176,21 +181,63 @@ async def connect_application(body: ApplicationConnectRequest):
         health_status = "healthy" if probe["reachable"] else "unavailable"
         health_score = 96.0 if probe["reachable"] and (probe["latency_ms"] or 0) < 500 else (72.0 if probe["reachable"] else 0.0)
         if probe["reachable"]:
-            # Also store verified HTTP probe latency point
-            save_metric_point({
-                "application_id": app_id,
-                "timestamp": now,
-                "cpu_percent": None,
-                "memory_percent": None,
-                "disk_percent": None,
-                "network_mbps": None,
-                "api_latency_ms": probe["latency_ms"],
-                "error_rate_percent": 0.0 if (probe["status_code"] or 200) < 400 else 100.0,
-                "availability_percent": 100.0 if (probe["status_code"] or 200) < 500 else 0.0,
-                "is_demo": False,
-                "anomaly_flag": 1 if (probe["latency_ms"] or 0) >= 500 else 0,
-                "source_label": "real_http_probe",
-            })
+            from datetime import datetime, timezone
+            hist = probe.get("telemetry_history") or []
+            for h in hist[:-1]:
+                raw_ts = str(h.get("timestamp") or "").strip()
+                try:
+                    h_ts = datetime.fromisoformat(raw_ts.replace("Z", "+00:00")).astimezone(timezone.utc).isoformat() if raw_ts else now
+                except Exception:
+                    h_ts = now
+                h_pt = {
+                    "application_id": app_id,
+                    "timestamp": h_ts,
+                    "cpu_percent": h.get("cpu_percent"),
+                    "memory_percent": h.get("memory_percent"),
+                    "disk_percent": h.get("disk_percent"),
+                    "network_mbps": h.get("network_mbps"),
+                    "api_latency_ms": h.get("api_latency_ms"),
+                    "error_rate_percent": h.get("error_rate_percent"),
+                    "availability_percent": h.get("availability_percent"),
+                    "is_demo": False,
+                    "anomaly_flag": 1 if (
+                        (h.get("cpu_percent") or 0) >= 85
+                        or (h.get("memory_percent") or 0) >= 85
+                        or (h.get("api_latency_ms") or 0) >= 500
+                        or (h.get("error_rate_percent") or 0) >= 5
+                    ) else 0,
+                    "source_label": "real_http_telemetry",
+                }
+                pending_metric_points.append(h_pt)
+            point = build_metric_point_from_probe(app_id, now, probe, body.target_url)
+            pending_metric_points.append(point)
+            rt = probe.get("runtime_info") or {}
+            sb = probe.get("source_bundle")
+            if sb:
+                profile = profile_from_files(sb["paths"], sb["files"], app_name=body.name)
+            if rt.get("language") and profile.get("primary_language") == "Unknown":
+                profile["primary_language"] = rt["language"]
+            if rt.get("framework") and profile.get("framework") == "Unknown":
+                profile["framework"] = rt["framework"]
+            if rt.get("frontend_tech") and profile.get("frontend_tech") == "Not detected":
+                profile["frontend_tech"] = rt["frontend_tech"]
+            if rt.get("backend_tech") and profile.get("backend_tech") == "Not detected":
+                profile["backend_tech"] = rt["backend_tech"]
+            if rt.get("package_manager") and profile.get("package_manager") == "Not detected":
+                profile["package_manager"] = rt["package_manager"]
+            penalties = 0.0
+            if (point.get("cpu_percent") or 0) >= 85:
+                penalties += 15.0
+            if (point.get("memory_percent") or 0) >= 85:
+                penalties += 12.0
+            if (point.get("api_latency_ms") or 0) >= 500:
+                penalties += 18.0
+            if (point.get("error_rate_percent") or 0) >= 5:
+                penalties += 20.0
+            critical_or_high = sum(1 for f in profile.get("static_findings", []) if f["severity"] in ("critical", "high"))
+            penalties += min(32.0, critical_or_high * 8.0)
+            health_score = round(max(40.0, 98.0 - penalties), 1)
+            health_status = "healthy" if health_score >= 85 else ("warning" if health_score >= 65 else "degraded")
 
     elif body.connection_type == "monitoring":
         prov = (body.monitoring_provider or "prometheus").lower()
@@ -235,7 +282,10 @@ async def connect_application(body: ApplicationConnectRequest):
                 (f"CMP-{uuid.uuid4().hex[:8].upper()}", app_id, comp["name"], comp["component_type"], comp["technology"], comp.get("file_path", ""), now),
             )
 
-    created_incidents, deduped_count = create_incidents_from_static_findings(app_id, profile["static_findings"], max_create=8)
+    for mp in pending_metric_points:
+        save_metric_point(mp)
+
+    created_incidents, deduped_count = create_incidents_from_static_findings(app_id, profile["static_findings"], max_create=20)
     record_scan_history(
         application_id=app_id,
         scan_type=f"connect_{body.connection_type}",
@@ -322,7 +372,7 @@ async def upload_project_zip(
                 (f"CMP-{uuid.uuid4().hex[:8].upper()}", app_id, comp["name"], comp["component_type"], comp["technology"], comp.get("file_path", ""), now),
             )
 
-    created_incidents, deduped_count = create_incidents_from_static_findings(app_id, profile["static_findings"], max_create=8)
+    created_incidents, deduped_count = create_incidents_from_static_findings(app_id, profile["static_findings"], max_create=20)
     engine_label = ", ".join(engines_used)
     scan_rec = record_scan_history(
         application_id=app_id,
@@ -385,23 +435,75 @@ async def start_authorized_scan(application_id: str):
         url_conn = next((c for c in conns if c["connection_type"] == "url" and c.get("target_url")), None)
         if url_conn:
             probe = await probe_application_url(url_conn["target_url"])
-            point = {
-                "application_id": application_id,
-                "timestamp": now,
-                "cpu_percent": None,
-                "memory_percent": None,
-                "disk_percent": None,
-                "network_mbps": None,
-                "api_latency_ms": probe["latency_ms"],
-                "error_rate_percent": 0.0 if (probe["status_code"] or 500) < 400 else 100.0,
-                "availability_percent": 100.0 if probe["reachable"] else 0.0,
-                "is_demo": False,
-                "anomaly_flag": 1 if (not probe["reachable"] or (probe["latency_ms"] or 0) >= 500) else 0,
-                "source_label": "real_http_probe",
-            }
+            point = build_metric_point_from_probe(application_id, now, probe, url_conn["target_url"])
             save_metric_point(point)
             created_incidents = detect_anomalies_from_metrics(application_id, point, is_demo=False)
             scan_note = probe["message"]
+            if probe.get("telemetry"):
+                scan_note += f" Captured {len(probe['telemetry'])} live telemetry metric(s)."
+            # Refresh app status, monitoring availability, health score & runtime metadata honestly
+            if probe["reachable"]:
+                sb = probe.get("source_bundle")
+                prof = profile_from_files(sb["paths"], sb["files"], app_name=app["name"]) if sb else None
+                penalties = 0.0
+                if (point.get("cpu_percent") or 0) >= 85:
+                    penalties += 15.0
+                if (point.get("memory_percent") or 0) >= 85:
+                    penalties += 12.0
+                if (point.get("api_latency_ms") or 0) >= 500:
+                    penalties += 18.0
+                if (point.get("error_rate_percent") or 0) >= 5:
+                    penalties += 20.0
+                if prof:
+                    static_created, _static_deduped = create_incidents_from_static_findings(application_id, prof["static_findings"], max_create=20)
+                    created_incidents.extend(static_created)
+                    critical_or_high = sum(1 for f in prof.get("static_findings", []) if f["severity"] in ("critical", "high"))
+                    penalties += min(32.0, critical_or_high * 8.0)
+                    scan_note += f" Indexed {len(prof['dependencies'])} dependencies & {len(prof['static_findings'])} static finding(s)."
+                new_score = round(max(40.0, 98.0 - penalties), 1)
+                new_hstat = "healthy" if new_score >= 85 else ("warning" if new_score >= 65 else "degraded")
+                rt = probe.get("runtime_info") or {}
+                with get_db() as conn:
+                    if prof:
+                        conn.execute(
+                            """UPDATE applications
+                               SET status = 'connected', monitoring_available = 1, health_score = ?, health_status = ?,
+                                   primary_language = ?, framework = ?, frontend_tech = ?, backend_tech = ?,
+                                   package_manager = ?, database_integrations_json = ?, dependencies_json = ?,
+                                   api_specs_json = ?, project_structure_json = ?, analysis_types_json = ?, updated_at = ?
+                               WHERE id = ?""",
+                            (
+                                new_score, new_hstat, prof["primary_language"], prof["framework"], prof["frontend_tech"],
+                                prof["backend_tech"], prof["package_manager"], jdump(prof["database_integrations"]),
+                                jdump(prof["dependencies"]), jdump(prof["api_specs"]), jdump(prof["project_structure"]),
+                                jdump(["source_code", "runtime"]), now, application_id,
+                            ),
+                        )
+                    else:
+                        conn.execute(
+                            """UPDATE applications
+                               SET status = 'connected', monitoring_available = 1, health_score = ?, health_status = ?,
+                                   primary_language = COALESCE(NULLIF(?, ''), primary_language),
+                                   framework = COALESCE(NULLIF(?, ''), framework),
+                                   backend_tech = COALESCE(NULLIF(?, ''), backend_tech),
+                                   updated_at = ?
+                               WHERE id = ?""",
+                            (new_score, new_hstat, rt.get("language", ""), rt.get("framework", ""), rt.get("backend_tech", ""), now, application_id),
+                        )
+                    conn.execute(
+                        "UPDATE application_connections SET status = 'connected', status_message = ?, last_verified_at = ? WHERE id = ?",
+                        (scan_note, now, url_conn["id"]),
+                    )
+            else:
+                with get_db() as conn:
+                    conn.execute(
+                        "UPDATE applications SET status = 'unreachable', monitoring_available = 0, health_score = 0, health_status = 'unavailable', updated_at = ? WHERE id = ?",
+                        (now, application_id),
+                    )
+                    conn.execute(
+                        "UPDATE application_connections SET status = 'unreachable', status_message = ? WHERE id = ?",
+                        (scan_note, url_conn["id"]),
+                    )
         else:
             host = collect_local_system_metrics()
             host["application_id"] = application_id

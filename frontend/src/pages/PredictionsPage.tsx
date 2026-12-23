@@ -45,7 +45,7 @@ export function PredictionsPage({
         <LoadingSkeleton rows={4} />
       ) : (
         <>
-          <div className="p-3.5 rounded-xl bg-violet-500/10 border border-violet-400/30 text-xs text-violet-200 flex items-center gap-2">
+          <div className="prediction-disclaimer p-3.5 rounded-xl border text-xs flex items-center gap-2">
             <Info className="w-4 h-4 shrink-0" />
             <span>{data.disclaimer}</span>
           </div>
@@ -63,7 +63,7 @@ export function PredictionsPage({
               {/* Recurring Warnings */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {(data.recurring_warnings || []).map((w: any, i: number) => (
-                  <GlassCard key={i} className="p-5 border-amber-400/30">
+                  <GlassCard key={i} className="prediction-warning-card p-5 border">
                     <div className="flex items-center justify-between gap-2 mb-2">
                       <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-300">
                         <AlertTriangle className="w-4 h-4" /> Recurring Pattern
@@ -86,7 +86,7 @@ export function PredictionsPage({
 
               {/* Charts */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <GlassCard className="p-5 lg:col-span-2">
+                <GlassCard className="prediction-chart-card p-5 lg:col-span-2">
                   <h3 className="font-display text-sm font-semibold text-white flex items-center gap-2 mb-3">
                     <TrendingUp className="w-4 h-4 text-cyan-300" /> Historical Incident Trend
                   </h3>
@@ -104,7 +104,7 @@ export function PredictionsPage({
                   </div>
                 </GlassCard>
 
-                <GlassCard className="p-5">
+                <GlassCard className="prediction-chart-card p-5">
                   <h3 className="font-display text-sm font-semibold text-white mb-3">Category Distribution</h3>
                   <div className="h-60">
                     <ResponsiveContainer width="100%" height="100%">

@@ -28,6 +28,9 @@ export function IncidentDetailsPage({
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
+  const [approvalBusy, setApprovalBusy] = useState(false);
+  const [approvalNote, setApprovalNote] = useState('');
+  const [reviewerName, setReviewerName] = useState('Lead Engineer');
 
   const load = async () => {
     setLoading(true);
@@ -94,6 +97,30 @@ export function IncidentDetailsPage({
     }
   };
 
+  const handleApproval = async (decision: 'approved' | 'rejected' | 'sent_back') => {
+    setApprovalBusy(true);
+    try {
+      await api.decideApproval(incidentId, {
+        decision,
+        reviewer: reviewerName.trim() || 'Human Reviewer',
+        note: approvalNote.trim(),
+      });
+      const msg =
+        decision === 'approved'
+          ? 'Approval package APPROVED for manual engineer execution.'
+          : decision === 'sent_back'
+          ? 'Package SENT BACK for additional evidence.'
+          : 'Package REJECTED and incident closed.';
+      notify('success', msg);
+      setApprovalNote('');
+      await load();
+    } catch (e: any) {
+      notify('error', e.message);
+    } finally {
+      setApprovalBusy(false);
+    }
+  };
+
   if (loading || !bundle) {
     return <LoadingSkeleton rows={6} />;
   }
@@ -133,7 +160,7 @@ export function IncidentDetailsPage({
           <button onClick={() => onAskAbout(inc.id)} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-cyan-400/35 bg-cyan-500/10 text-xs font-semibold text-cyan-200">
             <MessageSquare className="w-3.5 h-3.5" /> Ask NEXORA
           </button>
-          <button disabled={pdfBusy} onClick={handlePdf} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-700 bg-navy-900 text-xs font-semibold text-slate-200 hover:border-cyan-400/40">
+          <button disabled={pdfBusy} onClick={handlePdf} className="report-primary-action inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold">
             <FileDown className="w-3.5 h-3.5" /> {pdfBusy ? 'Generating...' : 'PDF Report'}
           </button>
         </div>
@@ -149,7 +176,27 @@ export function IncidentDetailsPage({
             <span className="px-2.5 py-1 rounded-lg bg-navy-950 border border-slate-700 text-slate-300">Finding type: <strong className="text-white">{inc.finding_type.replace(/_/g, ' ')}</strong></span>
             <span className="px-2.5 py-1 rounded-lg bg-navy-950 border border-slate-700 text-slate-300">Source: <strong className="text-white">{inc.detection_source}</strong></span>
             <span className="px-2.5 py-1 rounded-lg bg-navy-950 border border-slate-700 text-slate-300">App stack: <strong className="text-white">{app.primary_language} / {app.framework}</strong></span>
+            {inc.triage_verdict && inc.triage_verdict !== 'pending_review' && (
+              <span
+                className={`px-2.5 py-1 rounded-lg border font-semibold uppercase tracking-wide ${
+                  inc.triage_verdict === 'real_incident'
+                    ? 'bg-red-500/15 border-red-500/45 text-red-300'
+                    : inc.triage_verdict === 'possible_false_alarm'
+                    ? 'bg-amber-500/15 border-amber-500/45 text-amber-200'
+                    : inc.triage_verdict === 'insufficient_evidence'
+                    ? 'bg-slate-600/20 border-slate-500/40 text-slate-300'
+                    : 'bg-cyan-500/15 border-cyan-500/40 text-cyan-200'
+                }`}
+              >
+                Triage: {inc.triage_verdict.replace(/_/g, ' ')}
+              </span>
+            )}
           </div>
+          {inc.triage_reason && (
+            <p className="text-[11.5px] text-slate-300 bg-navy-950/70 border border-slate-800 rounded-xl px-3 py-2">
+              <strong className="text-cyan-300">Triage Rationale:</strong> {inc.triage_reason}
+            </p>
+          )}
         </GlassCard>
 
         <GlassCard className="p-5 flex flex-col justify-between">
@@ -280,10 +327,119 @@ export function IncidentDetailsPage({
                   {r.action_steps.map((s, idx) => <li key={idx}>{s}</li>)}
                 </ul>
                 <div className="text-[11px] text-emerald-300/90 mt-2">Expected impact: {r.expected_impact}</div>
+                {(r.validation_approach || r.rollback_considerations) && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2.5 pt-2.5 border-t border-slate-800/80 text-[11px]">
+                    {r.validation_approach && (
+                      <div className="rounded-lg bg-navy-950/70 border border-emerald-500/20 px-3 py-2">
+                        <span className="font-semibold text-emerald-300 block mb-0.5">Validation Approach</span>
+                        <span className="text-slate-300">{r.validation_approach}</span>
+                      </div>
+                    )}
+                    {r.rollback_considerations && (
+                      <div className="rounded-lg bg-navy-950/70 border border-amber-500/20 px-3 py-2">
+                        <span className="font-semibold text-amber-300 block mb-0.5">Rollback Considerations</span>
+                        <span className="text-slate-300">{r.rollback_considerations}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             ))}
           </div>
         )}
+      </GlassCard>
+
+      {/* Human Approval Package */}
+      <GlassCard className="p-5 border-cyan-400/25">
+        <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
+          <div>
+            <h2 className="font-display text-base font-semibold text-white flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-emerald-300" /> Human Approval Package
+            </h2>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Evidence-backed handoff for an engineer to approve, send back for more evidence, or reject. NEXORA never executes changes automatically.
+            </p>
+          </div>
+          <span
+            className={`px-3 py-1 rounded-full text-[11px] font-semibold uppercase border ${
+              inc.approval_status === 'approved'
+                ? 'bg-emerald-500/15 border-emerald-400/45 text-emerald-300'
+                : inc.approval_status === 'rejected'
+                ? 'bg-red-500/15 border-red-400/45 text-red-300'
+                : inc.approval_status === 'sent_back'
+                ? 'bg-amber-500/15 border-amber-400/45 text-amber-200'
+                : 'bg-slate-700/30 border-slate-600/50 text-slate-200'
+            }`}
+          >
+            {(inc.approval_status || 'pending_review').replace(/_/g, ' ')}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs mb-4">
+          <div className="rounded-xl bg-navy-950/70 border border-slate-800 px-3 py-2">
+            <div className="text-[10px] text-slate-400 uppercase">Triage Verdict</div>
+            <div className="font-semibold text-white mt-0.5">{(inc.triage_verdict || 'pending_review').replace(/_/g, ' ')}</div>
+          </div>
+          <div className="rounded-xl bg-navy-950/70 border border-slate-800 px-3 py-2">
+            <div className="text-[10px] text-slate-400 uppercase">Confidence</div>
+            <div className="font-semibold text-white mt-0.5">{verification ? `${Math.round(verification.confidence_score * 100)}%` : '—'}</div>
+          </div>
+          <div className="rounded-xl bg-navy-950/70 border border-slate-800 px-3 py-2">
+            <div className="text-[10px] text-slate-400 uppercase">Evidence Records</div>
+            <div className="font-semibold text-white mt-0.5">{evidence.length}</div>
+          </div>
+          <div className="rounded-xl bg-navy-950/70 border border-slate-800 px-3 py-2">
+            <div className="text-[10px] text-slate-400 uppercase">Recommendations</div>
+            <div className="font-semibold text-white mt-0.5">{recommendations.length} (advisory)</div>
+          </div>
+        </div>
+
+        {inc.approval_reviewer && (
+          <div className="mb-3 rounded-xl bg-navy-950/80 border border-slate-800 px-3.5 py-2.5 text-xs text-slate-300">
+            <strong className="text-white">Last Decision:</strong> {(inc.approval_status || '').replace(/_/g, ' ').toUpperCase()} by <strong className="text-cyan-300">{inc.approval_reviewer}</strong>
+            {inc.approval_decided_at ? ` · ${formatTime(inc.approval_decided_at)}` : ''}
+            {inc.approval_note && <div className="text-slate-400 mt-1">“{inc.approval_note}”</div>}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          <input
+            value={reviewerName}
+            onChange={(e) => setReviewerName(e.target.value)}
+            placeholder="Reviewer name"
+            className="rounded-xl bg-navy-950 border border-slate-700 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+          />
+          <input
+            value={approvalNote}
+            onChange={(e) => setApprovalNote(e.target.value)}
+            placeholder="Review note / justification (optional)"
+            className="md:col-span-2 rounded-xl bg-navy-950 border border-slate-700 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 mt-3">
+          <button
+            disabled={approvalBusy}
+            onClick={() => handleApproval('approved')}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs font-semibold hover:bg-emerald-500/30 disabled:opacity-50"
+          >
+            <CheckCircle2 className="w-3.5 h-3.5" /> Approve Package
+          </button>
+          <button
+            disabled={approvalBusy}
+            onClick={() => handleApproval('sent_back')}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500/15 border border-amber-400/45 text-amber-200 text-xs font-semibold hover:bg-amber-500/25 disabled:opacity-50"
+          >
+            <AlertTriangle className="w-3.5 h-3.5" /> Send Back for Evidence
+          </button>
+          <button
+            disabled={approvalBusy}
+            onClick={() => handleApproval('rejected')}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-500/15 border border-red-400/45 text-red-200 text-xs font-semibold hover:bg-red-500/25 disabled:opacity-50"
+          >
+            Reject
+          </button>
+        </div>
       </GlassCard>
 
       {/* Evidence Ledger + Confidence Breakdown */}

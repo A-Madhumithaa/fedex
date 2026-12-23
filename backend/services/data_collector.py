@@ -10,10 +10,98 @@ from datetime import datetime, timedelta, timezone
 import math
 import random
 import time
+from urllib.parse import urlparse
 import httpx
 import psutil
 
 from database.connection import get_db, rows_to_dicts
+
+_TELEMETRY_RANGES = {
+    "cpu_percent": (0.0, 100.0),
+    "memory_percent": (0.0, 100.0),
+    "disk_percent": (0.0, 100.0),
+    "network_mbps": (0.0, 100000.0),
+    "api_latency_ms": (0.0, 600000.0),
+    "error_rate_percent": (0.0, 100.0),
+    "availability_percent": (0.0, 100.0),
+}
+
+
+def _extract_telemetry_json(payload: object) -> dict:
+    """Safely extracts numeric runtime telemetry fields if an app's /health JSON exposes them."""
+    if not isinstance(payload, dict):
+        return {}
+    candidate = payload.get("metrics") if isinstance(payload.get("metrics"), dict) else payload
+    extracted: dict = {}
+    for key, (low, high) in _TELEMETRY_RANGES.items():
+        val = candidate.get(key)
+        if isinstance(val, bool) or not isinstance(val, (int, float)):
+            continue
+        fval = float(val)
+        if math.isfinite(fval) and low <= fval <= high:
+            extracted[key] = round(fval, 2)
+    return extracted
+
+
+def _is_loopback_url(url: str) -> bool:
+    host = (urlparse((url or "").strip()).hostname or "").lower()
+    return host in ("127.0.0.1", "localhost", "::1")
+
+
+def build_metric_point_from_probe(application_id: str, timestamp: str, probe: dict, target_url: str) -> dict:
+    """Builds a real metrics_snapshots point from an HTTP probe (+ local psutil only for loopback targets)."""
+    telemetry = probe.get("telemetry") if isinstance(probe.get("telemetry"), dict) else {}
+    status_code = probe.get("status_code") or (200 if probe.get("reachable") else 500)
+    default_err = 0.0 if (probe.get("reachable") and status_code < 400) else 100.0
+    default_avail = 100.0 if probe.get("reachable") else 0.0
+
+    cpu = telemetry.get("cpu_percent")
+    mem = telemetry.get("memory_percent")
+    disk = telemetry.get("disk_percent")
+    net = telemetry.get("network_mbps")
+    lat = telemetry.get("api_latency_ms") if telemetry.get("api_latency_ms") is not None else probe.get("latency_ms")
+    err = telemetry.get("error_rate_percent") if telemetry.get("error_rate_percent") is not None else default_err
+    avail = telemetry.get("availability_percent") if telemetry.get("availability_percent") is not None else default_avail
+
+    used_psutil = False
+    if probe.get("reachable") and _is_loopback_url(target_url) and any(v is None for v in (cpu, mem, disk, net)):
+        host = collect_local_system_metrics()
+        used_psutil = True
+        cpu = host["cpu_percent"] if cpu is None else cpu
+        mem = host["memory_percent"] if mem is None else mem
+        disk = host["disk_percent"] if disk is None else disk
+        net = host["network_mbps"] if net is None else net
+
+    if telemetry and used_psutil:
+        source_label = "real_http_telemetry+psutil"
+    elif telemetry:
+        source_label = "real_http_telemetry"
+    elif used_psutil:
+        source_label = "real_http_probe+psutil"
+    else:
+        source_label = "real_http_probe"
+
+    anomaly = (
+        not probe.get("reachable")
+        or (lat is not None and lat >= 500)
+        or (err is not None and err >= 5.0)
+        or (cpu is not None and cpu >= 85.0)
+        or (mem is not None and mem >= 85.0)
+    )
+    return {
+        "application_id": application_id,
+        "timestamp": timestamp,
+        "cpu_percent": cpu,
+        "memory_percent": mem,
+        "disk_percent": disk,
+        "network_mbps": net,
+        "api_latency_ms": lat,
+        "error_rate_percent": err,
+        "availability_percent": avail,
+        "is_demo": False,
+        "anomaly_flag": 1 if anomaly else 0,
+        "source_label": source_label,
+    }
 
 
 def collect_local_system_metrics() -> dict:
@@ -60,12 +148,55 @@ async def probe_application_url(url: str) -> dict:
             resp = await client.get(target, headers={"User-Agent": "NEXORA-AI-ReadOnly-HealthProbe"})
             latency_ms = round((time.perf_counter() - started) * 1000, 1)
             ok = resp.status_code < 500
+            content_type = resp.headers.get("content-type", "")
+            telemetry: dict = {}
+            runtime_info: dict = {}
+            telemetry_history: list[dict] = []
+            if "json" in content_type.lower():
+                try:
+                    raw_json = resp.json()
+                    telemetry = _extract_telemetry_json(raw_json)
+                    if isinstance(raw_json, dict) and isinstance(raw_json.get("runtime"), dict):
+                        rt = raw_json["runtime"]
+                        for k in ("language", "framework", "frontend_tech", "backend_tech"):
+                            v = rt.get(k)
+                            if isinstance(v, str) and v.strip():
+                                runtime_info[k] = v.strip()[:80]
+                    if isinstance(raw_json, dict) and isinstance(raw_json.get("metrics_history"), list):
+                        for item in raw_json["metrics_history"][-24:]:
+                            if not isinstance(item, dict):
+                                continue
+                            vals = _extract_telemetry_json(item)
+                            if vals:
+                                vals["timestamp"] = str(item.get("timestamp") or "")
+                                telemetry_history.append(vals)
+                except Exception:
+                    telemetry = {}
+            source_bundle: dict | None = None
+            if ok and _is_loopback_url(target):
+                parsed = urlparse(target)
+                manifest_url = f"{parsed.scheme}://{parsed.netloc}/nexora-source"
+                try:
+                    sr = await client.get(manifest_url, timeout=2.5, headers={"User-Agent": "NEXORA-AI-ReadOnly-SourceProbe"})
+                    if sr.status_code == 200 and "json" in sr.headers.get("content-type", "").lower():
+                        sb = sr.json()
+                        if isinstance(sb, dict) and isinstance(sb.get("paths"), list) and isinstance(sb.get("files"), dict):
+                            source_bundle = {
+                                "paths": [str(p) for p in sb["paths"][:500]],
+                                "files": {str(k): str(v) for k, v in list(sb["files"].items())[:120] if len(str(v)) <= 200_000},
+                            }
+                except Exception:
+                    source_bundle = None
             return {
                 "reachable": ok,
                 "status_code": resp.status_code,
                 "latency_ms": latency_ms,
                 "message": f"HTTP {resp.status_code} received in {latency_ms} ms (read-only GET).",
-                "content_type": resp.headers.get("content-type", ""),
+                "content_type": content_type,
+                "telemetry": telemetry,
+                "telemetry_history": telemetry_history,
+                "runtime_info": runtime_info,
+                "source_bundle": source_bundle,
                 "read_only": True,
             }
     except Exception as exc:

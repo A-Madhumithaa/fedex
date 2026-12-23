@@ -168,6 +168,12 @@ def generate_incident_pdf_report(bundle: dict) -> dict:
     pdf.add_kv("Category", inc["category"])
     pdf.add_kv("Affected Component", inc["affected_component"])
     pdf.add_kv("Detected At", inc["detected_at"])
+    pdf.add_kv("Triage Verdict", (inc.get("triage_verdict") or "pending_review").replace("_", " ").upper())
+    if inc.get("triage_reason"):
+        pdf.add_kv("Triage Reason", inc["triage_reason"])
+    pdf.add_kv("Approval Package", (inc.get("approval_status") or "pending_review").replace("_", " ").upper())
+    if inc.get("approval_reviewer"):
+        pdf.add_kv("Reviewer Decision", f"{inc['approval_reviewer']} - {inc.get('approval_note') or 'No comment'}")
     pdf.add_kv("Data Origin", "Workspace Snapshot" if inc.get("is_demo") else "Connected Application Data")
 
     pdf.add_section("2. Problem Description")
@@ -228,6 +234,10 @@ def generate_incident_pdf_report(bundle: dict) -> dict:
                 bullet=True,
             )
             pdf.add_paragraph(f"Expected impact: {r['expected_impact']} | Risk: {r['risk_level']} | Implemented: NO", indent=14)
+            if r.get("validation_approach"):
+                pdf.add_paragraph(f"Validation: {r['validation_approach']}", indent=14)
+            if r.get("rollback_considerations"):
+                pdf.add_paragraph(f"Rollback: {r['rollback_considerations']}", indent=14)
     else:
         pdf.add_paragraph("No recommendations available yet.")
 

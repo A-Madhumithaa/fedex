@@ -103,6 +103,12 @@ export interface Incident {
   timeline: TimelineEntry[];
   assigned_agents: string[];
   confidence_score: number | null;
+  triage_verdict?: 'real_incident' | 'likely_real' | 'possible_false_alarm' | 'insufficient_evidence' | 'pending_review';
+  triage_reason?: string;
+  approval_status?: 'pending_review' | 'approved' | 'rejected' | 'sent_back';
+  approval_reviewer?: string;
+  approval_note?: string;
+  approval_decided_at?: string | null;
   detected_at: string;
   updated_at: string;
 }
@@ -189,6 +195,8 @@ export interface Recommendation {
   expected_impact: string;
   priority: string;
   risk_level: string;
+  validation_approach?: string;
+  rollback_considerations?: string;
   human_review_required: boolean;
   implemented: boolean;
   verification_status: string;

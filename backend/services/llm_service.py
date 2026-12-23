@@ -5,9 +5,12 @@ Reasoning Engine when external API keys are not configured.
 NEVER fabricates metrics, logs, incidents, or evidence.
 """
 
+import logging
 from typing import Any
 import httpx
 from config import settings
+
+logger = logging.getLogger("nexora.llm")
 
 
 def get_active_llm_provider() -> dict[str, Any]:
@@ -16,11 +19,18 @@ def get_active_llm_provider() -> dict[str, Any]:
         return {"provider": "openai", "model": settings.OPENAI_MODEL, "external_api_active": True}
     if pref in ("auto", "gemini") and settings.GEMINI_API_KEY:
         return {"provider": "gemini", "model": settings.GEMINI_MODEL, "external_api_active": True}
-    return {
+    info: dict[str, Any] = {
         "provider": "local_grounded",
         "model": "NEXORA Evidence-Grounded Engine v1 (Offline)",
         "external_api_active": False,
     }
+    if pref == "gemini" and not settings.GEMINI_API_KEY:
+        info["configured_preference"] = "gemini"
+        info["note"] = "Set GEMINI_API_KEY in backend/.env and restart uvicorn to activate Gemini."
+    elif pref == "openai" and not settings.OPENAI_API_KEY:
+        info["configured_preference"] = "openai"
+        info["note"] = "Set OPENAI_API_KEY in backend/.env and restart uvicorn to activate OpenAI."
+    return info
 
 
 async def generate_llm_text(system_prompt: str, user_prompt: str) -> tuple[str | None, str]:
@@ -43,15 +53,20 @@ async def generate_llm_text(system_prompt: str, user_prompt: str) -> tuple[str |
                 )
                 if r.status_code == 200:
                     return r.json()["choices"][0]["message"]["content"], "openai"
-        except Exception:
-            pass
+                logger.warning("OpenAI API returned HTTP %s; falling back to local_grounded.", r.status_code)
+        except Exception as exc:
+            logger.warning("OpenAI API request failed (%s); falling back to local_grounded.", exc.__class__.__name__)
 
     if provider == "gemini":
         try:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{settings.GEMINI_MODEL}:generateContent?key={settings.GEMINI_API_KEY}"
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{settings.GEMINI_MODEL}:generateContent"
             async with httpx.AsyncClient(timeout=20.0) as client:
                 r = await client.post(
                     url,
+                    headers={
+                        "Content-Type": "application/json",
+                        "x-goog-api-key": settings.GEMINI_API_KEY,
+                    },
                     json={
                         "system_instruction": {"parts": [{"text": system_prompt}]},
                         "contents": [{"parts": [{"text": user_prompt}]}],
@@ -61,8 +76,9 @@ async def generate_llm_text(system_prompt: str, user_prompt: str) -> tuple[str |
                 if r.status_code == 200:
                     parts = r.json()["candidates"][0]["content"]["parts"]
                     return "".join(p.get("text", "") for p in parts), "gemini"
-        except Exception:
-            pass
+                logger.warning("Gemini API (%s) returned HTTP %s; falling back to local_grounded.", settings.GEMINI_MODEL, r.status_code)
+        except Exception as exc:
+            logger.warning("Gemini API request failed (%s); falling back to local_grounded.", exc.__class__.__name__)
 
     return None, "local_grounded"
 

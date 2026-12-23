@@ -10,7 +10,7 @@ import { api } from '../services/api';
 import type { Application, PageRoute } from '../types';
 import {
   GlassCard, PageHeader, HealthRing, SeverityBadge, DataOriginBadge,
-  LoadingSkeleton, EmptyState, InfoTip, formatShortTime, formatTime,
+  LoadingSkeleton, EmptyState, InfoTip, formatShortTime, formatTime, shouldShowSeconds,
 } from '../components/ui';
 
 export function DashboardPage({
@@ -67,9 +67,11 @@ export function DashboardPage({
 
   const app: Application | null = data?.selected_application || null;
   const kpis = data?.kpis || {};
-  const series = (data?.metrics_series || []).map((m: any) => ({
+  const rawSeries = data?.metrics_series || [];
+  const showSec = shouldShowSeconds(rawSeries.map((m: any) => m.timestamp));
+  const series = rawSeries.map((m: any) => ({
     ...m,
-    label: formatShortTime(m.timestamp),
+    label: formatShortTime(m.timestamp, showSec),
   }));
 
   if (loading && !data) {
@@ -103,7 +105,7 @@ export function DashboardPage({
             <button
               disabled={scanning || !selectedAppId}
               onClick={handleScan}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-cyan-400/35 bg-cyan-500/10 text-cyan-200 text-xs font-semibold hover:bg-cyan-500/20 disabled:opacity-50"
+              className="scan-action inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-cyan-400/35 bg-cyan-500/10 text-cyan-200 text-xs font-semibold hover:bg-cyan-500/20 disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${scanning ? 'animate-spin' : ''}`} />
               Run Scan
@@ -217,8 +219,8 @@ export function DashboardPage({
                       <XAxis dataKey="label" tick={{ fill: '#8A9AA8', fontSize: 10 }} />
                       <YAxis domain={[0, 100]} tick={{ fill: '#8A9AA8', fontSize: 10 }} />
                       <Tooltip contentStyle={{ background: '#0F171E', border: '1px solid rgba(56,189,248,0.45)', borderRadius: 12, fontSize: 12, color: '#F0F2E9' }} />
-                      <Area type="monotone" dataKey="cpu_percent" name="CPU %" stroke="#38bdf8" strokeWidth={2.2} fill="url(#cpuGrad)" connectNulls />
-                      <Area type="monotone" dataKey="memory_percent" name="Memory %" stroke="#a78bfa" strokeWidth={2} fill="url(#memGrad)" connectNulls />
+                      <Area type="monotone" dataKey="cpu_percent" name="CPU %" stroke="#38bdf8" strokeWidth={2.2} fill="url(#cpuGrad)" dot={series.length <= 3} connectNulls />
+                      <Area type="monotone" dataKey="memory_percent" name="Memory %" stroke="#a78bfa" strokeWidth={2} fill="url(#memGrad)" dot={series.length <= 3} connectNulls />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -247,11 +249,11 @@ export function DashboardPage({
                     <LineChart data={series}>
                       <CartesianGrid stroke="rgba(148,163,184,0.14)" strokeDasharray="3 3" />
                       <XAxis dataKey="label" tick={{ fill: '#8A9AA8', fontSize: 10 }} />
-                      <YAxis yAxisId="left" tick={{ fill: '#8A9AA8', fontSize: 10 }} />
-                      <YAxis yAxisId="right" orientation="right" tick={{ fill: '#8A9AA8', fontSize: 10 }} />
+                      <YAxis yAxisId="left" domain={[0, (dataMax: number) => Math.max(10, Math.ceil((dataMax || 0) * 1.25))]} tick={{ fill: '#8A9AA8', fontSize: 10 }} />
+                      <YAxis yAxisId="right" orientation="right" domain={[0, (dataMax: number) => Math.max(5, Math.ceil((dataMax || 0) * 1.25))]} tick={{ fill: '#8A9AA8', fontSize: 10 }} />
                       <Tooltip contentStyle={{ background: '#0F171E', border: '1px solid rgba(251,191,36,0.45)', borderRadius: 12, fontSize: 12, color: '#F0F2E9' }} />
-                      <Line yAxisId="left" type="monotone" dataKey="api_latency_ms" name="Latency (ms)" stroke="#fbbf24" strokeWidth={2.2} dot={false} connectNulls />
-                      <Line yAxisId="right" type="monotone" dataKey="error_rate_percent" name="Error Rate %" stroke="#ef4444" strokeWidth={2} dot={false} connectNulls />
+                      <Line yAxisId="left" type="monotone" dataKey="api_latency_ms" name="Latency (ms)" stroke="#fbbf24" strokeWidth={2.2} dot={series.length <= 3} connectNulls />
+                      <Line yAxisId="right" type="monotone" dataKey="error_rate_percent" name="Error Rate %" stroke="#ef4444" strokeWidth={2} dot={series.length <= 3} connectNulls />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>

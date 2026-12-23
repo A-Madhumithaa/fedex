@@ -19,6 +19,126 @@
   --nx-attention: #ef4444;
 }
 
+/* Soft warm beige theme with dark espresso contrast. */
+:root { color-scheme: light; }
+body {
+  --nx-bg: #f4eee6;
+  --nx-sidebar: #e9ddce;
+  --nx-surface: #fffaf3;
+  --nx-text: #30271f;
+  --nx-muted: #6d5d50;
+  background-color: var(--nx-bg);
+  color: var(--nx-text);
+  background-image: radial-gradient(circle at 20% 5%, rgba(188, 120, 67, .10), transparent 38%);
+}
+#app-shell { background: #f4eee6; color: #30271f; }
+#app-shell > .flex-1 { background: #f4eee6 !important; }
+#app-shell aside {
+  background: linear-gradient(180deg, #eee3d6, #e5d8c8) !important;
+  border-color: #d6c6b4 !important;
+  box-shadow: 5px 0 20px rgba(61, 44, 29, .08) !important;
+}
+#app-shell aside [class*="text-[#F0"], #app-shell aside [class*="text-[#D"], #app-shell aside [class*="text-[#C"] { color: #4a3b2e !important; }
+#app-shell aside [class*="bg-[#0"], #app-shell aside [class*="bg-[#1"] { background-color: transparent !important; }
+#app-shell aside nav button { background-color: transparent !important; box-shadow: none !important; }
+#app-shell aside nav button[class*="border-l-4"] { background-color: #e5cfb7 !important; border-left-color: #b96e38 !important; }
+#app-shell aside nav button:hover { background-color: rgba(255,250,243,.72) !important; }
+#app-shell header { background: rgba(255, 250, 243, .96) !important; border-color: #dfd1c1 !important; }
+#app-shell main { color: #30271f; }
+#app-shell .scan-action { background: #f1dfca; color: #75431f; border-color: #d4ad87; }
+#app-shell .scan-action:hover:not(:disabled) { background: #ead2b7; }
+#app-shell .scan-action:disabled { background: #eee8e1; color: #6d5d50; border-color: #d7c9bb; cursor: not-allowed; }
+#app-shell button:disabled { opacity: 1 !important; }
+#app-shell .monitoring-kpi { background: linear-gradient(135deg, #fffaf3, #f3e9dd) !important; }
+#app-shell .evidence-code-preview { background: #26221e !important; color: #e9dfd3 !important; border-color: #554639 !important; }
+#app-shell .evidence-code-preview [class*="text-slate-300"], #app-shell .evidence-code-preview [class*="text-slate-500"] { color: #d2c4b3 !important; }
+#app-shell .evidence-code-preview [class*="text-violet-300"] { color: #d8b4fe !important; }
+#app-shell .evidence-code-preview [class*="text-cyan-300"], #app-shell .evidence-code-preview [class*="text-cyan-200"] { color: #67e8f9 !important; }
+#app-shell .evidence-code-preview [class*="text-emerald-300"] { color: #86efac !important; }
+#app-shell .evidence-code-preview [class*="text-amber-200"] { color: #fdba74 !important; }
+#app-shell .next-step-card > div:first-child, #app-shell .next-step-card > div:first-child h3, #app-shell .next-step-card > div:first-child p { color: #fffaf3 !important; }
+#app-shell .next-step-card > div:first-child button { color: #21180f !important; }
+#app-shell .agent-zoom-controls { background: #33271d !important; border: 1px solid #8d6849 !important; }
+#app-shell .agent-zoom-controls button { color: #fffaf3 !important; }
+#app-shell .agent-zoom-controls button:hover { background: #60452e !important; }
+#app-shell .agent-node { border-width: 2px !important; }
+#app-shell .replay-action { background: #ead9f4 !important; border-color: #b18ac3 !important; color: #4c2c5d !important; opacity: 1 !important; }
+#app-shell .encrypt-action { color: #4c2c5d !important; }
+#app-shell aside nav svg { color: #806044 !important; opacity: 1 !important; }
+#app-shell aside nav button[class*="border-l-4"] svg { color: #a85d2f !important; }
+#app-shell main h1, #app-shell main h2, #app-shell main h3 { color: #30271f !important; }
+#app-shell .agent-flow-shell h3 { color: #e7eff3 !important; }
+#app-shell .agent-flow-shell .font-display, #app-shell .causal-grid-bg .font-display { color: #f0f2e9 !important; }
+#app-shell .agent-flow-shell, #app-shell .causal-grid-bg .relative.z-10 { color: #dbe7ec !important; }
+#app-shell main [class*="text-rose-200"], #app-shell main [class*="text-rose-300"], #app-shell main [class*="text-pink-300"] { color: #a51f3d !important; }
+#app-shell main [class*="text-orange-200"], #app-shell main [class*="text-orange-300"], #app-shell main [class*="text-amber-200"], #app-shell main [class*="text-amber-300"] { color: #894414 !important; }
+#app-shell main [class*="text-emerald-200"], #app-shell main [class*="text-emerald-300"], #app-shell main [class*="text-green-300"] { color: #12643c !important; }
+#app-shell main [class*="text-cyan-200"], #app-shell main [class*="text-cyan-300"], #app-shell main [class*="text-teal-300"] { color: #176a6b !important; }
+#app-shell main [class*="text-\[#F0F2E9"] { color: #30271f !important; }
+#app-shell .glass-panel {
+  background: linear-gradient(180deg, #fffdf9, #fbf6ef);
+  border-color: #e2d6c8;
+  box-shadow: 0 8px 24px rgba(61, 44, 29, .07), inset 0 1px 0 rgba(255,255,255,.9);
+}
+#app-shell [class*="bg-navy-"], #app-shell [class*="bg-slate-950"], #app-shell [class*="bg-slate-900"], #app-shell [class*="bg-slate-800"] { background-color: #f1e8dc !important; }
+#app-shell [class*="bg-\[#111920\]"], #app-shell [class*="bg-\[#0A0F14\]"], #app-shell [class*="bg-\[#0a0f14\]"] { background-color: #eee4d8 !important; color: #30271f !important; border-color: #d8c8b7 !important; }
+#app-shell [class*="bg-\[#111920\]"] *, #app-shell [class*="bg-\[#0A0F14\]"] *, #app-shell [class*="bg-\[#0a0f14\]"] * { color: #30271f !important; }
+#app-shell [class*="text-white"], #app-shell [class*="text-\[#F0F2E9\]"], #app-shell [class*="text-\[#F0CFAF\]"] { color: #30271f !important; }
+#app-shell [class*="text-slate-100"], #app-shell [class*="text-slate-200"], #app-shell [class*="text-slate-300"] { color: #493a2f !important; }
+#app-shell [class*="text-slate-400"], #app-shell [class*="text-slate-500"] { color: #6d5d50 !important; }
+#app-shell [class*="border-slate-"], #app-shell [class*="border-\[#26734D\]"] { border-color: #dfd1c1 !important; }
+#app-shell [class*="bg-gradient-to-r from-cyan-"], #app-shell [class*="bg-gradient-to-r from-copper-"] { color: #fff !important; }
+#app-shell .bg-copper-500 { background-color: #b96e38 !important; }
+#app-shell button[class*="bg-\[#C47A45\]"] { background-color: #bd7540 !important; color: #21180f !important; box-shadow: 0 5px 14px rgba(131,76,37,.18) !important; }
+#app-shell button[class*="bg-\[#E5A36B\]"] { background-color: #d99155 !important; color: #21180f !important; }
+#app-shell [class*="text-\[#E5A36B\]"] { color: #925322 !important; }
+#app-shell input, #app-shell select, #app-shell textarea { color: #30271f !important; }
+#app-shell input::placeholder, #app-shell textarea::placeholder { color: #746456 !important; }
+#app-shell[data-theme="dark"] { background: #171411; color: #f3ece3; }
+#app-shell[data-theme="dark"] > .flex-1 { background: #171411 !important; }
+#app-shell[data-theme="dark"] aside { background: linear-gradient(180deg, #34251b, #2a211a, #211b16) !important; border-color: rgba(196,122,69,.45) !important; }
+#app-shell[data-theme="dark"] aside nav button { background-color: transparent !important; box-shadow: none !important; }
+#app-shell[data-theme="dark"] aside nav button:hover { background-color: rgba(196,122,69,.13) !important; }
+#app-shell[data-theme="dark"] aside nav button[class*="border-l-4"] { background-color: #171411 !important; border-left-color: #e5a36b !important; border-color: rgba(229,163,107,.4) !important; }
+#app-shell[data-theme="dark"] aside nav button[class*="bg-[#0A0F14]"] { background-color: #171411 !important; }
+#app-shell[data-theme="dark"] header { background: rgba(35,27,21,.96) !important; border-color: #4b392a !important; }
+#app-shell[data-theme="dark"] .glass-panel { background: linear-gradient(180deg, #28211b, #211b16); border-color: #49392b; color: #f3ece3; }
+#app-shell[data-theme="dark"] .scan-action { background: #4a3525; color: #f2c18e; border-color: #755238; }
+#app-shell[data-theme="dark"] .scan-action:disabled { background: #302922; color: #c4b4a2; border-color: #544638; }
+#app-shell[data-theme="dark"] .monitoring-kpi { background: linear-gradient(135deg, #28211b, #211b16) !important; }
+#app-shell[data-theme="dark"] .next-step-card > div:first-child, #app-shell[data-theme="dark"] .next-step-card > div:first-child h3, #app-shell[data-theme="dark"] .next-step-card > div:first-child p { color: #fffaf3 !important; }
+#app-shell[data-theme="dark"] .agent-zoom-controls { background: #171411 !important; border-color: #72563b !important; }
+#app-shell[data-theme="dark"] .agent-zoom-controls button { color: #f3ece3 !important; }
+#app-shell[data-theme="dark"] .agent-zoom-controls button:hover { background: #3c2d20 !important; }
+#app-shell[data-theme="dark"] .agent-node { border-width: 2px !important; }
+#app-shell[data-theme="dark"] .replay-action { background: #3b2947 !important; border-color: #76548d !important; color: #f3e8ff !important; }
+#app-shell[data-theme="dark"] .encrypt-action { color: #f3e8ff !important; }
+#app-shell[data-theme="dark"] aside nav svg { color: #d7b18b !important; opacity: 1 !important; }
+#app-shell[data-theme="dark"] aside nav button[class*="border-l-4"] svg { color: #f2b77e !important; }
+#app-shell[data-theme="dark"] [class*="bg-navy-"] { background-color: #28211b !important; }
+#app-shell[data-theme="dark"] [class*="bg-slate-950"] { background-color: #171411 !important; }
+#app-shell[data-theme="dark"] [class*="bg-slate-900"] { background-color: #28211b !important; }
+#app-shell[data-theme="dark"] [class*="bg-slate-800"] { background-color: #342a21 !important; }
+#app-shell[data-theme="dark"] [class*="bg-\[#111920\]"], #app-shell[data-theme="dark"] [class*="bg-\[#0A0F14\]"], #app-shell[data-theme="dark"] [class*="bg-\[#0a0f14\]"] { background-color: #211b16 !important; color: #f3ece3 !important; border-color: #49392b !important; }
+#app-shell[data-theme="dark"] [class*="bg-\[#111920\]"] *, #app-shell[data-theme="dark"] [class*="bg-\[#0A0F14\]"] *, #app-shell[data-theme="dark"] [class*="bg-\[#0a0f14\]"] * { color: #e7ddd1 !important; }
+#app-shell[data-theme="dark"] [class*="text-white"], #app-shell[data-theme="dark"] [class*="text-\[#F0F2E9\]"] { color: #f3ece3 !important; }
+#app-shell[data-theme="dark"] [class*="text-slate-100"], #app-shell[data-theme="dark"] [class*="text-slate-200"] { color: #e7ddd1 !important; }
+#app-shell[data-theme="dark"] [class*="text-slate-300"] { color: #d0c1b1 !important; }
+#app-shell[data-theme="dark"] [class*="text-slate-400"] { color: #b9a895 !important; }
+#app-shell[data-theme="dark"] [class*="text-slate-500"] { color: #9e8d7c !important; }
+#app-shell[data-theme="dark"] [class*="text-rose-200"], #app-shell[data-theme="dark"] [class*="text-rose-300"] { color: #fda4af !important; }
+#app-shell[data-theme="dark"] [class*="text-orange-200"], #app-shell[data-theme="dark"] [class*="text-orange-300"], #app-shell[data-theme="dark"] [class*="text-amber-200"], #app-shell[data-theme="dark"] [class*="text-amber-300"] { color: #fdba74 !important; }
+#app-shell[data-theme="dark"] [class*="text-emerald-200"], #app-shell[data-theme="dark"] [class*="text-emerald-300"], #app-shell[data-theme="dark"] [class*="text-green-300"] { color: #86efac !important; }
+#app-shell[data-theme="dark"] [class*="text-cyan-200"], #app-shell[data-theme="dark"] [class*="text-cyan-300"], #app-shell[data-theme="dark"] [class*="text-teal-300"] { color: #67e8f9 !important; }
+#app-shell[data-theme="dark"] [class*="border-slate-"] { border-color: #49392b !important; }
+#app-shell[data-theme="dark"] [class*="border-\[#26734D\]"] { border-color: rgba(196,122,69,.45) !important; }
+#app-shell[data-theme="dark"] .bg-copper-500 { background-color: #b96e38 !important; }
+#app-shell[data-theme="dark"] button[class*="bg-\[#C47A45\]"] { background-color: #bd7540 !important; color: #21180f !important; }
+#app-shell[data-theme="dark"] button[class*="bg-\[#E5A36B\]"] { background-color: #d99155 !important; color: #21180f !important; }
+#app-shell[data-theme="dark"] button[class*="bg-\[#C47A45\]"] { background-color: #25858a !important; color: #fff !important; }
+#app-shell[data-theme="dark"] button[class*="bg-\[#E5A36B\]"] { background-color: #36a0a0 !important; color: #fff !important; }
+#app-shell[data-theme="dark"] input, #app-shell[data-theme="dark"] select, #app-shell[data-theme="dark"] textarea { color: #e7eff3 !important; }
+
 body {
   font-family: 'Inter', system-ui, sans-serif;
   background-color: var(--nx-bg);
@@ -116,4 +236,1078 @@ input:focus, select:focus, textarea:focus {
   outline: none;
   border-color: #C47A45 !important;
   box-shadow: 0 0 0 2px rgba(196, 122, 69, 0.2);
+}
+
+/* Keep the green gradient callout's copy white in either appearance. */
+#app-shell .next-step-card [class*="text-[#F0F2E9]"] { color: #fffaf3 !important; }
+#app-shell .agent-zoom-label { color: #fff !important; }
+#app-shell .detailed-report-action { color: #fffaf3 !important; }
+#app-shell .integration-status { background: #e7d8c5 !important; color: #493524 !important; border: 1px solid #d6bea3; }
+#app-shell .linked-evidence-label { color: #17120e !important; }
+#app-shell .app-detail-panel { border-width: 1.5px !important; box-shadow: 0 5px 16px rgba(72, 49, 29, .08), inset 0 1px 0 rgba(255,255,255,.38); transition: box-shadow .18s ease, transform .18s ease; }
+#app-shell .app-detail-panel:hover { box-shadow: 0 9px 22px rgba(72, 49, 29, .13), inset 0 1px 0 rgba(255,255,255,.45); transform: translateY(-1px); }
+#app-shell .user-role-label { color: #705033 !important; }
+#app-shell .live-stream-status[class*="text-emerald-300"] { color: #075c38 !important; background: #d8f1e2 !important; border-color: #72c899 !important; font-weight: 800 !important; }
+#app-shell[data-theme="dark"] .integration-status { background: #473729 !important; color: #f3ece3 !important; border-color: #765a3e !important; }
+#app-shell[data-theme="dark"] .linked-evidence-label { color: #f3ece3 !important; }
+#app-shell[data-theme="dark"] .app-detail-panel { box-shadow: 0 5px 16px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.035); }
+#app-shell[data-theme="dark"] .app-detail-panel:hover { box-shadow: 0 9px 22px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.05); }
+#app-shell[data-theme="dark"] .user-role-label { color: #d7b18b !important; }
+#app-shell[data-theme="dark"] main h1, #app-shell[data-theme="dark"] main h2, #app-shell[data-theme="dark"] main h3 { color: #f3ece3 !important; }
+#app-shell[data-theme="dark"] aside [class*="text-[#F0F2E9]"], #app-shell[data-theme="dark"] aside [class*="text-[#DCE5D8]"], #app-shell[data-theme="dark"] aside [class*="text-[#C2D8C9]"] { color: #e7ddd1 !important; }
+#app-shell[data-theme="dark"] aside [class*="text-[#F0CFAF]"] { color: #f3c28f !important; }
+#app-shell .agent-roster-card[class*="border-2"] { border-width: 2px !important; }
+#app-shell:not([data-theme="dark"]) .agent-roster-card[class*="border-2"] { background: linear-gradient(135deg, color-mix(in srgb, var(--agent-accent) 12%, #fffaf3), #fffaf3) !important; }
+#app-shell[data-theme="dark"] .agent-roster-card[class*="border-2"] { border-width: 2px !important; }
+#app-shell[data-theme="dark"] aside header [class*="text-[#F0F2E9]"] { color: #f3ece3 !important; }
+#app-shell[data-theme="dark"] .live-stream-status[class*="text-emerald-300"] { color: #8af0b1 !important; background: #153a2b !important; border-color: #32865c !important; }
+
+/* Supplied palette: shared application surfaces only.
+   Recharts and React Flow visual data retain their component-defined colors. */
+:root {
+  --nx-bg: #EFF3F1;
+  --nx-sidebar: #22333B;
+  --nx-surface: #E8EFEB;
+  --nx-sage: #5E8B7E;
+  --nx-sand: #C7A17A;
+  --nx-text: #22333B;
+  --nx-muted: #5E8B7E;
+  color-scheme: light;
+}
+
+body {
+  background: #E4ECE8 !important;
+  background-image:
+    radial-gradient(circle at 12% 4%, rgba(94, 139, 126, 0.10), transparent 30%),
+    radial-gradient(circle at 88% 10%, rgba(199, 161, 122, 0.10), transparent 28%) !important;
+  color: var(--nx-text) !important;
+}
+
+#app-shell,
+#app-shell > .flex-1 {
+  background: #EFF3F1 !important;
+  color: #22333B !important;
+}
+
+#app-shell aside {
+  background: linear-gradient(180deg, #22333B 0%, #263941 100%) !important;
+  border-color: rgba(199, 161, 122, 0.42) !important;
+  box-shadow: 6px 0 24px rgba(34, 51, 59, 0.10) !important;
+}
+
+#app-shell aside [class*="text-[#"],
+#app-shell aside [class*="text-white"],
+#app-shell[data-theme="dark"] aside [class*="text-"] {
+  color: #EFF3F1 !important;
+}
+
+#app-shell aside [class*="text-cyan"],
+#app-shell aside [class*="text-emerald"],
+#app-shell aside [class*="text-amber"],
+#app-shell[data-theme="dark"] aside [class*="text-cyan"],
+#app-shell[data-theme="dark"] aside [class*="text-emerald"],
+#app-shell[data-theme="dark"] aside [class*="text-amber"] {
+  color: #C7A17A !important;
+}
+
+#app-shell aside nav button {
+  color: #EFF3F1 !important;
+  border-color: transparent !important;
+}
+
+#app-shell aside nav button[class*="border-l-4"] {
+  background: #5E8B7E !important;
+  border-left-color: #C7A17A !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 18px rgba(34, 51, 59, 0.16) !important;
+}
+
+#app-shell aside nav button:hover {
+  background: rgba(94, 139, 126, 0.30) !important;
+}
+
+#app-shell aside nav svg {
+  color: #EFF3F1 !important;
+}
+
+#app-shell header {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-color: #DDE7E2 !important;
+  color: #22333B !important;
+}
+
+#app-shell main h1,
+#app-shell main h2,
+#app-shell main h3,
+#app-shell main [class*="text-white"],
+#app-shell main [class*="text-[#F0F2E9]"] {
+  color: #22333B !important;
+}
+
+#app-shell main [class*="text-slate-400"],
+#app-shell main [class*="text-slate-500"],
+#app-shell main [class*="text-slate-600"] {
+  color: #5E8B7E !important;
+}
+
+#app-shell .glass-panel,
+#app-shell [class*="bg-slate-900"],
+#app-shell [class*="bg-slate-950"],
+#app-shell [class*="bg-navy-"],
+#app-shell [class*="bg-\[#111920\]"],
+#app-shell [class*="bg-\[#0A0F14\]"],
+#app-shell [class*="bg-\[#0a0f14\]"] {
+  background: #FFFFFF !important;
+  border-color: #DDE7E2 !important;
+  color: #22333B !important;
+  box-shadow: 0 8px 24px rgba(34, 51, 59, 0.07) !important;
+}
+
+#app-shell .glass-panel [class*="text-slate-"],
+#app-shell .glass-panel [class*="text-white"] {
+  color: #22333B !important;
+}
+
+#app-shell [class*="border-slate-"],
+#app-shell [class*="border-\[#26734D\]"] {
+  border-color: #DDE7E2 !important;
+}
+
+#app-shell button[class*="bg-\[#C47A45\]"],
+#app-shell .bg-copper-500,
+#app-shell [class*="bg-copper-500"],
+#app-shell [class*="bg-cyan-500"] {
+  background: #C7A17A !important;
+  color: #22333B !important;
+  border-color: #B58F6A !important;
+  box-shadow: 0 5px 14px rgba(199, 161, 122, 0.18) !important;
+}
+
+#app-shell .scan-action,
+#app-shell [class*="bg-\[#E5A36B\]"] {
+  background: #C7A17A !important;
+  color: #22333B !important;
+  border-color: #B58F6A !important;
+}
+
+#app-shell .scan-action:disabled {
+  background: #E4EBE7 !important;
+  color: #78958B !important;
+  border-color: #DDE7E2 !important;
+}
+
+#app-shell input,
+#app-shell select,
+#app-shell textarea {
+  background: #FFFFFF !important;
+  color: #22333B !important;
+  border-color: #DDE7E2 !important;
+}
+
+#app-shell input::placeholder,
+#app-shell textarea::placeholder {
+  color: #78958B !important;
+}
+
+#app-shell input:focus,
+#app-shell select:focus,
+#app-shell textarea:focus {
+  border-color: #C7A17A !important;
+  box-shadow: 0 0 0 2px rgba(199, 161, 122, 0.20) !important;
+}
+
+.nexora-grid {
+  background-image: radial-gradient(rgba(94, 139, 126, 0.16) 1px, transparent 1px);
+}
+
+::-webkit-scrollbar-track {
+  background: #EFF3F1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(94, 139, 126, 0.45);
+}
+
+/* React Flow graphs: keep visualization canvases dark and node copy readable.
+   These exceptions do not alter Recharts or other data-visualization colors. */
+#app-shell .causal-grid-bg {
+  background-color: #090E13 !important;
+  color: #EFF3F1 !important;
+}
+
+#app-shell .react-flow__node {
+  color: #EFF3F1 !important;
+}
+
+#app-shell .react-flow__node [class*="text-[#F0F2E9]"],
+#app-shell .react-flow__node [class*="text-white"],
+#app-shell .react-flow__node .font-display,
+#app-shell [class*="bg-[#0B1117]"] h3,
+#app-shell [class*="bg-[#0B1117]"] [class*="text-[#F0F2E9]"] {
+  color: #EFF3F1 !important;
+}
+
+#app-shell .react-flow__node [class*="text-[#B6C4CF]"],
+#app-shell .react-flow__node [class*="text-[#B8C6B4]"],
+#app-shell .react-flow__node [class*="text-slate-"] {
+  color: #C8D4CF !important;
+}
+
+#app-shell .react-flow__node [class*="text-[#EFF3F1]"],
+#app-shell .react-flow__node [class*="text-[#FFFFFF]"] {
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.72);
+}
+
+#app-shell .react-flow__node .font-extrabold {
+  font-weight: 800 !important;
+  letter-spacing: -0.01em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.78);
+}
+
+#app-shell .react-flow__node [class*="bg-\[#141E26\]"],
+#app-shell .react-flow__node [class*="bg-\[#0B1117\]"],
+#app-shell .react-flow__node [class*="bg-\[#361317\]"],
+#app-shell .react-flow__node [class*="bg-\[#1c161b\]"] {
+  background-color: #22333B !important;
+}
+
+#app-shell .react-flow__node [class*="from-\[#2c2115\]"] {
+  background: linear-gradient(90deg, #22333B, #2C414A) !important;
+}
+
+#app-shell .react-flow__node [class*="from-\[#361317\]"] {
+  background: linear-gradient(90deg, #22333B, #263941, #22333B) !important;
+}
+
+#app-shell .react-flow__controls button,
+#app-shell .agent-zoom-controls {
+  background: #22333B !important;
+  color: #EFF3F1 !important;
+  border-color: #5E8B7E !important;
+}
+
+#app-shell .react-flow__controls button:hover,
+#app-shell .agent-zoom-controls button:hover {
+  background: #2C414A !important;
+  color: #C7A17A !important;
+}
+
+/* Agent roster cards stay crisp and image-like on the pale workspace. */
+#app-shell .agent-roster-card {
+  border-width: 2px !important;
+  background: linear-gradient(135deg, #FFFFFF 0%, #EFF3F1 100%) !important;
+  box-shadow: 0 8px 18px rgba(34, 51, 59, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+#app-shell .agent-roster-card:hover {
+  box-shadow: 0 12px 24px rgba(34, 51, 59, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  transform: translateY(-2px);
+}
+
+#app-shell .agent-roster-card [class*="text-white"] {
+  color: #22333B !important;
+  font-weight: 800 !important;
+}
+
+#app-shell .agent-roster-card [class*="text-slate-300"] {
+  color: #4F6961 !important;
+  font-weight: 600 !important;
+}
+
+#app-shell .agent-roster-card [class*="bg-slate-800"] {
+  background: #E4EBE7 !important;
+  color: #22333B !important;
+  border-color: #C6D3CD !important;
+}
+
+/* Evidence and raw-code surfaces always use high-contrast light text. */
+#app-shell code,
+#app-shell pre {
+  font-weight: 700;
+}
+
+#app-shell code[class*="bg-navy"],
+#app-shell code.bg-navy,
+#app-shell .evidence-code-preview,
+#app-shell .evidence-code-preview code,
+#app-shell [class*="bg-navy-"] code,
+#app-shell [class*="bg-slate-950"] code,
+#app-shell [class*="bg-slate-900"] code {
+  background: #22333B !important;
+  color: #EFF3F1 !important;
+  border-color: #5E8B7E !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.65);
+}
+
+#app-shell [class*="bg-navy-"] code .text-cyan-300,
+#app-shell [class*="bg-navy-"] code [class*="text-cyan"],
+#app-shell [class*="bg-slate-950"] code [class*="text-cyan"] {
+  color: #67E8F9 !important;
+}
+
+#app-shell .linked-evidence-label,
+#app-shell .linked-evidence-label *,
+#app-shell [class*="bg-navy-"] .text-slate-400,
+#app-shell [class*="bg-slate-950"] .text-slate-400 {
+  color: #D8E4DF !important;
+}
+
+/* Runtime status card: explicit contrast for both labels and values. */
+#app-shell .runtime-status-card {
+  background: #FFFFFF !important;
+  border: 1px solid #DDE7E2 !important;
+}
+
+#app-shell .runtime-status-card h2 {
+  color: #22333B !important;
+  font-weight: 800 !important;
+}
+
+#app-shell .runtime-status-row {
+  background: #EFF3F1 !important;
+  border-color: #C9D8D2 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+#app-shell .runtime-status-label {
+  color: #4F6961 !important;
+  font-weight: 700 !important;
+}
+
+#app-shell .runtime-status-value {
+  color: #22333B !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
+}
+
+#app-shell .runtime-status-sage {
+  color: #3F6F61 !important;
+}
+
+/* External integration status cards keep strong title/message contrast. */
+#app-shell .integration-health-card {
+  background: #FFFFFF !important;
+  border: 1px solid #DDE7E2 !important;
+}
+
+#app-shell .integration-health-title {
+  color: #22333B !important;
+  font-weight: 800 !important;
+}
+
+#app-shell .integration-health-item {
+  background: #EFF3F1 !important;
+  border: 1px solid #C9D8D2 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+#app-shell .integration-provider {
+  color: #22333B !important;
+  font-weight: 800 !important;
+}
+
+#app-shell .integration-status {
+  text-shadow: none !important;
+  border: 1px solid transparent;
+}
+
+#app-shell .integration-connected {
+  background: #DDECE5 !important;
+  color: #2F6B58 !important;
+  border-color: #94B6A7 !important;
+}
+
+#app-shell .integration-unconfigured {
+  background: #71828A !important;
+  color: #FFFFFF !important;
+  border-color: #5E7078 !important;
+}
+
+#app-shell .integration-message {
+  color: #4F6961 !important;
+  font-weight: 600 !important;
+  line-height: 1.55;
+  text-shadow: none !important;
+}
+
+/* Monitoring KPI cards use quiet light surfaces with clear dark text. */
+#app-shell .monitoring-kpi {
+  background: linear-gradient(135deg, #FFFFFF 0%, #EFF3F1 100%) !important;
+  border-color: #9FC7BB !important;
+  box-shadow: 0 8px 18px rgba(34, 51, 59, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+#app-shell .monitoring-kpi-alert {
+  background: linear-gradient(135deg, #FFFFFF 0%, #FFF1F2 100%) !important;
+  border-color: #F59AA2 !important;
+  box-shadow: 0 8px 18px rgba(239, 68, 68, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+#app-shell .monitoring-kpi-label {
+  color: #4F6961 !important;
+  font-weight: 700 !important;
+}
+
+#app-shell .monitoring-kpi-value {
+  color: #22333B !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
+}
+
+#app-shell .monitoring-kpi-delta {
+  color: #2F6B58 !important;
+  font-weight: 800 !important;
+}
+
+#app-shell .monitoring-kpi-delta-alert {
+  color: #B42338 !important;
+}
+
+/* Evidence summary cards use a light tint that matches their status. */
+#app-shell .evidence-kpi {
+  border: 1px solid #DDE7E2 !important;
+  box-shadow: 0 6px 16px rgba(34, 51, 59, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+#app-shell .evidence-kpi-total {
+  background: linear-gradient(135deg, #FFFFFF 0%, #EFF3F1 100%) !important;
+  border-color: #C9D8D2 !important;
+}
+
+#app-shell .evidence-kpi-verified {
+  background: linear-gradient(135deg, #FFFFFF 0%, #E3F1EA 100%) !important;
+  border-color: #A3C8B6 !important;
+}
+
+#app-shell .evidence-kpi-partial {
+  background: linear-gradient(135deg, #FFFFFF 0%, #F3EBDC 100%) !important;
+  border-color: #D0B98F !important;
+}
+
+#app-shell .evidence-kpi-conflicting {
+  background: linear-gradient(135deg, #FFFFFF 0%, #F8E7EA 100%) !important;
+  border-color: #E0AAB2 !important;
+}
+
+#app-shell .evidence-kpi-insufficient {
+  background: linear-gradient(135deg, #FFFFFF 0%, #F8EFD9 100%) !important;
+  border-color: #DFC58F !important;
+}
+
+#app-shell .evidence-kpi-label {
+  color: #4F6961 !important;
+  font-weight: 700 !important;
+}
+
+#app-shell .evidence-kpi-value {
+  text-shadow: none !important;
+}
+
+/* Causal node inspector: opaque pale panel and clearly separated code colors. */
+#app-shell .causal-node-details {
+  background: #EDF2EF !important;
+  border: 1.5px solid #C7B8E5 !important;
+  color: #22333B !important;
+  box-shadow: 0 10px 24px rgba(34, 51, 59, 0.10) !important;
+}
+
+#app-shell .causal-node-details h3,
+#app-shell .causal-node-details [class*="text-white"] {
+  color: #22333B !important;
+  font-weight: 800 !important;
+}
+
+#app-shell .causal-node-details [class*="text-slate-"] {
+  color: #4F6961 !important;
+  font-weight: 600 !important;
+}
+
+#app-shell .causal-node-details .evidence-code-preview {
+  background: #22333B !important;
+  border: 1px solid #5E8B7E !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+#app-shell .causal-node-details .evidence-preview-header {
+  background: #2C414A !important;
+  border-color: #5E8B7E !important;
+  color: #EFF3F1 !important;
+}
+
+#app-shell .causal-node-details .evidence-preview-header span,
+#app-shell .causal-node-details .evidence-preview-header svg {
+  color: #EFF3F1 !important;
+}
+
+#app-shell .causal-node-details .code-comment {
+  color: #A8BCCB !important;
+}
+
+#app-shell .causal-node-details .code-key,
+#app-shell .causal-node-details .code-body {
+  color: #F0F4F2 !important;
+}
+
+#app-shell .causal-node-details .code-string {
+  color: #BCE8CE !important;
+  font-weight: 800;
+}
+
+#app-shell .causal-node-details .code-number {
+  color: #F0CFAF !important;
+  font-weight: 800;
+}
+
+#app-shell .causal-node-details [class*="bg-amber-"] {
+  background: #F6EDD9 !important;
+  border-color: #D4BC88 !important;
+  color: #6D5737 !important;
+}
+
+/* Supplied rose/mauve palette: #713B4B, #A65F70, #DDAEAD, #F7EEE5. */
+:root {
+  --nx-bg: #F7EEE5;
+  --nx-sidebar: #713B4B;
+  --nx-surface: #F7EEE5;
+  --nx-sage: #A65F70;
+  --nx-sand: #DDAEAD;
+  --nx-text: #713B4B;
+  --nx-muted: #A65F70;
+  color-scheme: light;
+}
+
+body,
+#app-shell,
+#app-shell > .flex-1 {
+  background: #F7EEE5 !important;
+  color: #713B4B !important;
+}
+
+#app-shell aside {
+  background: linear-gradient(180deg, #713B4B 0%, #7E4655 100%) !important;
+  border-color: #A65F70 !important;
+  box-shadow: 6px 0 24px rgba(113, 59, 75, 0.14) !important;
+}
+
+#app-shell aside nav button {
+  color: #F7EEE5 !important;
+}
+
+#app-shell aside nav button[class*="border-l-4"] {
+  background: #A65F70 !important;
+  border-left-color: #DDAEAD !important;
+  color: #FFFFFF !important;
+}
+
+#app-shell aside nav button:hover,
+#app-shell aside nav button[class*="border-l-4"]:hover {
+  background: #8F5663 !important;
+}
+
+#app-shell header {
+  background: #F7EEE5 !important;
+  border-color: #DDAEAD !important;
+  color: #713B4B !important;
+}
+
+#app-shell main h1,
+#app-shell main h2,
+#app-shell main h3,
+#app-shell main [class*="text-white"],
+#app-shell main [class*="text-[#F0F2E9]"] {
+  color: #713B4B !important;
+}
+
+#app-shell main [class*="text-slate-"],
+#app-shell main [class*="text-gray-"] {
+  color: #A65F70 !important;
+}
+
+#app-shell .glass-panel,
+#app-shell [class*="bg-slate-900"],
+#app-shell [class*="bg-slate-950"],
+#app-shell [class*="bg-navy-"],
+#app-shell [class*="bg-\[#111920\]"],
+#app-shell [class*="bg-\[#0A0F14\]"],
+#app-shell [class*="bg-\[#0a0f14\]"] {
+  background: #F7EEE5 !important;
+  border-color: #DDAEAD !important;
+  color: #713B4B !important;
+  box-shadow: 0 8px 22px rgba(113, 59, 75, 0.08) !important;
+}
+
+#app-shell [class*="border-slate-"],
+#app-shell [class*="border-\[#26734D\]"] {
+  border-color: #DDAEAD !important;
+}
+
+#app-shell input,
+#app-shell select,
+#app-shell textarea {
+  background: #F7EEE5 !important;
+  color: #713B4B !important;
+  border-color: #DDAEAD !important;
+}
+
+#app-shell input::placeholder,
+#app-shell textarea::placeholder {
+  color: #A65F70 !important;
+}
+
+#app-shell input:focus,
+#app-shell select:focus,
+#app-shell textarea:focus {
+  border-color: #A65F70 !important;
+  box-shadow: 0 0 0 2px rgba(166, 95, 112, 0.18) !important;
+}
+
+#app-shell button[class*="bg-\[#C47A45\]"],
+#app-shell .bg-copper-500,
+#app-shell [class*="bg-copper-500"],
+#app-shell .scan-action {
+  background: #A65F70 !important;
+  color: #FFFFFF !important;
+  border-color: #713B4B !important;
+}
+
+#app-shell [class*="text-cyan-"],
+#app-shell [class*="text-sky-"],
+#app-shell [class*="text-blue-"],
+#app-shell [class*="text-violet-"] {
+  color: #A65F70 !important;
+}
+
+#app-shell [class*="border-cyan-"],
+#app-shell [class*="border-sky-"],
+#app-shell [class*="border-blue-"],
+#app-shell [class*="border-violet-"] {
+  border-color: #DDAEAD !important;
+}
+
+#app-shell .runtime-status-card,
+#app-shell .integration-health-card,
+#app-shell .prediction-chart-card,
+#app-shell .agent-roster-card,
+#app-shell .monitoring-kpi,
+#app-shell .evidence-kpi,
+#app-shell .prediction-warning-card,
+#app-shell .causal-node-details {
+  background: linear-gradient(135deg, #F7EEE5 0%, #DDAEAD 100%) !important;
+  border-color: #DDAEAD !important;
+}
+
+#app-shell .runtime-status-row,
+#app-shell .integration-health-item,
+#app-shell .prediction-disclaimer {
+  background: #F7EEE5 !important;
+  border-color: #DDAEAD !important;
+  color: #713B4B !important;
+}
+
+/* Predictive intelligence uses mild neutral surfaces with unaffected chart colors. */
+#app-shell .prediction-disclaimer {
+  background: #F3EBDC !important;
+  border-color: #D0B98F !important;
+  color: #6D5737 !important;
+  font-weight: 700 !important;
+}
+
+#app-shell .prediction-warning-card {
+  background: linear-gradient(135deg, #FFFFFF 0%, #F8F2E8 100%) !important;
+  border-color: #DDCBAA !important;
+  box-shadow: 0 8px 18px rgba(34, 51, 59, 0.08) !important;
+}
+
+#app-shell .prediction-warning-card h3,
+#app-shell .prediction-warning-card [class*="text-white"] {
+  color: #22333B !important;
+}
+
+#app-shell .prediction-warning-card [class*="text-slate-"] {
+  color: #4F6961 !important;
+}
+
+#app-shell .prediction-chart-card {
+  background: #FFFFFF !important;
+  border-color: #DDE7E2 !important;
+  box-shadow: 0 8px 22px rgba(34, 51, 59, 0.07) !important;
+}
+
+/* Global mild-background pass: no bright white application surfaces. */
+#app-shell,
+#app-shell > .flex-1 {
+  background: #E4ECE8 !important;
+}
+
+#app-shell header {
+  background: #EDF2EF !important;
+}
+
+#app-shell .glass-panel,
+#app-shell [class*="bg-slate-900"],
+#app-shell [class*="bg-slate-950"],
+#app-shell [class*="bg-navy-"],
+#app-shell [class*="bg-\[#111920\]"],
+#app-shell [class*="bg-\[#0A0F14\]"],
+#app-shell [class*="bg-\[#0a0f14\]"] {
+  background: #E8EFEB !important;
+  border-color: #CDDAD4 !important;
+}
+
+#app-shell input,
+#app-shell select,
+#app-shell textarea {
+  background: #EDF2EF !important;
+  border-color: #C9D8D2 !important;
+}
+
+#app-shell .runtime-status-card,
+#app-shell .integration-health-card,
+#app-shell .prediction-chart-card,
+#app-shell .agent-roster-card {
+  background: linear-gradient(135deg, #EDF2EF 0%, #E2EBE6 100%) !important;
+  border-color: #C9D8D2 !important;
+}
+
+/* Lavender replaces blue/cyan interface accents; chart data colors are not remapped. */
+#app-shell [class*="text-cyan-"],
+#app-shell [class*="text-sky-"],
+#app-shell [class*="text-blue-"] {
+  color: #8B72B5 !important;
+}
+
+#app-shell [class*="border-cyan-"],
+#app-shell [class*="border-sky-"],
+#app-shell [class*="border-blue-"] {
+  border-color: #C7B8E5 !important;
+}
+
+#app-shell [class*="bg-cyan-"],
+#app-shell [class*="bg-sky-"],
+#app-shell [class*="bg-blue-"] {
+  background-color: #ECE6F5 !important;
+  color: #5F4A85 !important;
+  border-color: #C7B8E5 !important;
+}
+
+#app-shell [class*="from-cyan-"],
+#app-shell [class*="to-blue-"] {
+  --tw-gradient-from: #DDD2F1 var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: #C7B8E5 var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+  color: #4F406B !important;
+}
+
+#app-shell button[class*="bg-cyan"] {
+  background: #DDD2F1 !important;
+  color: #4F406B !important;
+  border-color: #C7B8E5 !important;
+}
+
+/* Final theme: complete brown/sand palette.
+   This block intentionally appears last so older page overrides cannot regress text contrast. */
+:root {
+  --nx-bg: #F6EBCE;
+  --nx-sidebar: #6F5849;
+  --nx-surface: #F6EBCE;
+  --nx-sage: #A78B71;
+  --nx-sand: #E5BF89;
+  --nx-text: #6F5849;
+  --nx-muted: #A78B71;
+  color-scheme: light;
+}
+
+body {
+  background: #F6EBCE !important;
+  color: #6F5849 !important;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(229, 191, 137, 0.24), transparent 34%),
+    radial-gradient(circle at 88% 12%, rgba(167, 139, 113, 0.16), transparent 30%) !important;
+}
+
+#app-shell,
+#app-shell > .flex-1 {
+  background: #F6EBCE !important;
+  color: #6F5849 !important;
+}
+
+#app-shell aside {
+  background: linear-gradient(180deg, #6F5849 0%, #80634F 100%) !important;
+  border-color: #A78B71 !important;
+  box-shadow: 6px 0 24px rgba(111, 88, 73, 0.16) !important;
+}
+
+#app-shell aside [class*="text-"],
+#app-shell aside nav button,
+#app-shell aside nav svg {
+  color: #F6EBCE !important;
+}
+
+#app-shell aside nav button[class*="border-l-4"] {
+  background: #A78B71 !important;
+  border-left-color: #E5BF89 !important;
+  color: #6F5849 !important;
+  box-shadow: 0 6px 18px rgba(111, 88, 73, 0.16) !important;
+}
+
+#app-shell aside nav button[class*="border-l-4"] svg {
+  color: #6F5849 !important;
+}
+
+#app-shell aside nav button:hover {
+  background: rgba(229, 191, 137, 0.28) !important;
+}
+
+#app-shell header {
+  background: #F6EBCE !important;
+  border-color: #A78B71 !important;
+  color: #6F5849 !important;
+}
+
+#app-shell main h1,
+#app-shell main h2,
+#app-shell main h3,
+#app-shell main [class*="text-white"],
+#app-shell main [class*="text-[#F0F2E9]"] {
+  color: #6F5849 !important;
+  font-weight: 800 !important;
+}
+
+#app-shell main [class*="text-slate-"],
+#app-shell main [class*="text-gray-"] {
+  color: #7D6654 !important;
+  font-weight: 600 !important;
+}
+
+#app-shell .glass-panel,
+#app-shell [class*="bg-slate-900"],
+#app-shell [class*="bg-slate-950"],
+#app-shell [class*="bg-navy-"],
+#app-shell [class*="bg-\[#111920\]"],
+#app-shell [class*="bg-\[#0A0F14\]"],
+#app-shell [class*="bg-\[#0a0f14\]"] {
+  background: #F6EBCE !important;
+  border-color: #A78B71 !important;
+  color: #6F5849 !important;
+  box-shadow: 0 8px 22px rgba(111, 88, 73, 0.10) !important;
+}
+
+#app-shell [class*="border-slate-"],
+#app-shell [class*="border-\[#26734D\]"] {
+  border-color: #A78B71 !important;
+}
+
+#app-shell input,
+#app-shell select,
+#app-shell textarea {
+  background: #F6EBCE !important;
+  color: #6F5849 !important;
+  border-color: #A78B71 !important;
+}
+
+#app-shell input::placeholder,
+#app-shell textarea::placeholder {
+  color: #7D6654 !important;
+}
+
+#app-shell input:focus,
+#app-shell select:focus,
+#app-shell textarea:focus {
+  border-color: #6F5849 !important;
+  box-shadow: 0 0 0 2px rgba(167, 139, 113, 0.28) !important;
+}
+
+#app-shell button,
+#app-shell [class*="button"] {
+  font-weight: 700 !important;
+}
+
+#app-shell button[class*="bg-\[#C47A45\]"],
+#app-shell .bg-copper-500,
+#app-shell [class*="bg-copper-500"],
+#app-shell .scan-action,
+#app-shell [class*="bg-cyan-500"],
+#app-shell [class*="bg-blue-600"],
+#app-shell [class*="bg-violet-500"],
+#app-shell [class*="bg-purple-500"] {
+  background: #A78B71 !important;
+  color: #4F4035 !important;
+  border-color: #6F5849 !important;
+  box-shadow: 0 5px 14px rgba(111, 88, 73, 0.16) !important;
+}
+
+#app-shell [class*="text-cyan-"],
+#app-shell [class*="text-sky-"],
+#app-shell [class*="text-blue-"],
+#app-shell [class*="text-violet-"],
+#app-shell [class*="text-purple-"] {
+  color: #6F5849 !important;
+  font-weight: 700 !important;
+}
+
+#app-shell [class*="text-emerald-"],
+#app-shell [class*="text-green-"] {
+  color: #6F5849 !important;
+  font-weight: 800 !important;
+}
+
+#app-shell [class*="text-rose-"],
+#app-shell [class*="text-red-"] {
+  color: #713B4B !important;
+  font-weight: 800 !important;
+}
+
+#app-shell [class*="text-amber-"],
+#app-shell [class*="text-orange-"] {
+  color: #80634F !important;
+  font-weight: 800 !important;
+}
+
+#app-shell [class*="bg-emerald-"],
+#app-shell [class*="bg-green-"] {
+  background: #E5BF89 !important;
+  border-color: #A78B71 !important;
+  color: #6F5849 !important;
+}
+
+#app-shell [class*="bg-rose-"],
+#app-shell [class*="bg-red-"] {
+  background: #DDAEAD !important;
+  border-color: #A78B71 !important;
+  color: #713B4B !important;
+}
+
+#app-shell [class*="bg-amber-"],
+#app-shell [class*="bg-orange-"] {
+  background: #E5BF89 !important;
+  border-color: #A78B71 !important;
+  color: #6F5849 !important;
+}
+
+.glass-panel {
+  background: #F6EBCE !important;
+  border-color: #A78B71 !important;
+  color: #6F5849 !important;
+}
+
+.nexora-grid {
+  background-image: radial-gradient(rgba(167, 139, 113, 0.28) 1px, transparent 1px) !important;
+}
+
+/* Graph canvases remain clear: brown canvas, sand and cream text. */
+#app-shell .causal-grid-bg {
+  background-color: #6F5849 !important;
+  color: #F6EBCE !important;
+  background-image:
+    radial-gradient(circle at 18% 45%, rgba(229, 191, 137, 0.12), transparent 36%),
+    radial-gradient(circle at 82% 52%, rgba(167, 139, 113, 0.18), transparent 36%),
+    linear-gradient(rgba(246, 235, 206, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(246, 235, 206, 0.08) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 100% 100%, 26px 26px, 26px 26px !important;
+}
+
+#app-shell .react-flow__node [class*="text-white"],
+#app-shell .react-flow__node [class*="text-[#F0F2E9]"],
+#app-shell .react-flow__node [class*="text-[#EFF3F1]"],
+#app-shell .react-flow__node [class*="text-[#FFFFFF]"],
+#app-shell .react-flow__node .font-display {
+  color: #F6EBCE !important;
+  text-shadow: 0 1px 2px rgba(111, 88, 73, 0.85) !important;
+}
+
+#app-shell .react-flow__node [class*="text-[#B6C4CF]"],
+#app-shell .react-flow__node [class*="text-slate-"] {
+  color: #E5BF89 !important;
+  font-weight: 700 !important;
+}
+
+#app-shell .react-flow__controls button,
+#app-shell .agent-zoom-controls {
+  background: #6F5849 !important;
+  color: #F6EBCE !important;
+  border-color: #E5BF89 !important;
+}
+
+#app-shell .agent-roster-card,
+#app-shell .monitoring-kpi,
+#app-shell .evidence-kpi,
+#app-shell .runtime-status-card,
+#app-shell .integration-health-card,
+#app-shell .prediction-chart-card,
+#app-shell .prediction-warning-card,
+#app-shell .causal-node-details {
+  background: linear-gradient(135deg, #F6EBCE 0%, #E5BF89 100%) !important;
+  border-color: #A78B71 !important;
+  color: #6F5849 !important;
+}
+
+#app-shell .evidence-kpi-label,
+#app-shell .monitoring-kpi-label,
+#app-shell .integration-message,
+#app-shell .runtime-status-label,
+#app-shell .prediction-warning-card [class*="text-slate-"] {
+  color: #6F5849 !important;
+  font-weight: 700 !important;
+}
+
+#app-shell .evidence-kpi-value,
+#app-shell .monitoring-kpi-value,
+#app-shell .runtime-status-value,
+#app-shell .integration-provider,
+#app-shell .agent-roster-card [class*="text-white"] {
+  color: #6F5849 !important;
+  font-weight: 800 !important;
+}
+
+#app-shell .integration-unconfigured {
+  background: #A78B71 !important;
+  color: #F6EBCE !important;
+  border-color: #6F5849 !important;
+}
+
+#app-shell .integration-connected {
+  background: #E5BF89 !important;
+  color: #6F5849 !important;
+  border-color: #6F5849 !important;
+}
+
+#app-shell .evidence-code-preview,
+#app-shell .causal-node-details .evidence-code-preview {
+  background: #6F5849 !important;
+  border-color: #A78B71 !important;
+  color: #F6EBCE !important;
+}
+
+#app-shell .evidence-code-preview *,
+#app-shell .causal-node-details .evidence-code-preview * {
+  color: #F6EBCE !important;
+}
+
+/* Causal node copy: solid cream text on every node fill. */
+#app-shell .react-flow__node [class*="text-[#F0F2E9]"],
+#app-shell .react-flow__node [class*="text-[#EFF3F1]"],
+#app-shell .react-flow__node [class*="text-[#FFFFFF]"],
+#app-shell .react-flow__node [class*="text-slate-"] {
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 2px rgba(111, 88, 73, 0.95) !important;
+}
+
+/* Report actions: strong dark text on the sand palette. */
+#app-shell .report-primary-action,
+#app-shell .report-download-action {
+  background: #E5BF89 !important;
+  color: #4F4035 !important;
+  border: 1.5px solid #6F5849 !important;
+  box-shadow: 0 4px 12px rgba(111, 88, 73, 0.16) !important;
+  text-shadow: none !important;
+  font-weight: 800 !important;
+}
+
+#app-shell .report-primary-action:hover,
+#app-shell .report-download-action:hover {
+  background: #A78B71 !important;
+  color: #F6EBCE !important;
+  border-color: #6F5849 !important;
 }

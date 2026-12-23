@@ -96,7 +96,7 @@ export function RootCausePage({
             <div className="xl:col-span-3 relative">
               {/* Futuristic stacked glass tab accent */}
               <div className="hidden xl:block absolute -top-2 right-6 h-3 w-28 rounded-t-xl bg-cyan-500/20 border-t border-x border-cyan-400/35" />
-              <GlassCard className="p-5 space-y-4 h-full border-cyan-400/30 bg-gradient-to-b from-navy-900/90 to-obsidian/95 flex flex-col justify-between">
+              <GlassCard className="causal-node-details p-5 space-y-4 h-full border-cyan-400/30 flex flex-col justify-between">
                 <div className="space-y-3">
                   <div className="pb-2.5 border-b border-slate-700/60">
                     <h3 className="font-display text-sm font-bold text-white">Causal Node Details</h3>
@@ -110,20 +110,20 @@ export function RootCausePage({
                       <p className="text-slate-300 leading-relaxed">{selectedNode.condition}</p>
 
                       {/* Evidence Preview Box styled like code/snippet inspector */}
-                      <div className="rounded-xl bg-obsidian/90 border border-slate-700/80 overflow-hidden">
-                        <div className="flex items-center justify-between px-3 py-2 border-b border-slate-800 bg-navy-950/80">
-                          <span className="font-mono text-[11px] text-cyan-200 truncate">
+                      <div className="evidence-code-preview rounded-xl border overflow-hidden">
+                        <div className="flex items-center justify-between px-3 py-2 border-b evidence-preview-header">
+                          <span className="font-mono text-[11px] font-bold truncate">
                             Linked Evidence: {selectedNode.evidence_ids?.[0] || 'None'}
                           </span>
                           <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                         </div>
-                        <div className="p-3 font-mono text-[10.5px] leading-relaxed text-slate-300 space-y-1">
+                        <div className="p-3 font-mono text-[11px] font-semibold leading-relaxed space-y-1">
                           {linkedEv.length > 0 ? (
                             <>
-                              <div className="text-slate-500">1  // {linkedEv[0].source_system}</div>
-                              <div className="text-violet-300">2  status: <span className="text-emerald-300">"{linkedEv[0].verification_status}"</span></div>
-                              <div className="text-cyan-300">3  component: <span className="text-amber-200">"{linkedEv[0].component}"</span></div>
-                              <div className="text-slate-300 break-words">4  {linkedEv[0].raw_snippet || linkedEv[0].description}</div>
+                              <div className="code-comment">1  // {linkedEv[0].source_system}</div>
+                              <div className="code-key">2  status: <span className="code-string">"{linkedEv[0].verification_status}"</span></div>
+                              <div className="code-key">3  component: <span className="code-number">"{linkedEv[0].component}"</span></div>
+                              <div className="code-body break-words">4  {linkedEv[0].raw_snippet || linkedEv[0].description}</div>
                             </>
                           ) : (
                             <div className="text-slate-500">No evidence snippet attached to this step yet.</div>
@@ -196,6 +196,22 @@ export function RootCausePage({
                       <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-emerald-300">
                         <CheckCircle2 className="w-3.5 h-3.5" /> Expected impact: {r.expected_impact}
                       </div>
+                      {(r.validation_approach || r.rollback_considerations) && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2.5 pt-2.5 border-t border-slate-800/80 text-[11px]">
+                          {r.validation_approach && (
+                            <div className="rounded-lg bg-navy-950/70 border border-emerald-500/20 px-3 py-2">
+                              <span className="font-semibold text-emerald-300 block mb-0.5">Validation Approach</span>
+                              <span className="text-slate-300">{r.validation_approach}</span>
+                            </div>
+                          )}
+                          {r.rollback_considerations && (
+                            <div className="rounded-lg bg-navy-950/70 border border-amber-500/20 px-3 py-2">
+                              <span className="font-semibold text-amber-300 block mb-0.5">Rollback Considerations</span>
+                              <span className="text-slate-300">{r.rollback_considerations}</span>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>

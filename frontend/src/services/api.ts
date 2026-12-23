@@ -90,6 +90,8 @@ export const api = {
     request<any>(`/api/incidents/${id}/investigate`, { method: 'POST', body: JSON.stringify({ focus_note: focusNote }) }),
   verifyIncident: (id: string) =>
     request<any>(`/api/incidents/${id}/verify`, { method: 'POST' }),
+  decideApproval: (id: string, payload: { decision: 'approved' | 'rejected' | 'sent_back'; reviewer?: string; note?: string }) =>
+    request<any>(`/api/incidents/${id}/approval`, { method: 'POST', body: JSON.stringify(payload) }),
 
   // Agents
   agentCatalog: () => request<{ agents: any[] }>('/api/agents/catalog'),

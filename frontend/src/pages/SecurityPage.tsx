@@ -99,23 +99,23 @@ export function SecurityPage({
             <button onClick={savePrefs} className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-xs font-semibold text-white">Save Preferences</button>
           </GlassCard>
 
-          <GlassCard className="p-5 space-y-3 text-xs">
-            <h2 className="font-display text-base font-semibold text-white">Active Platform Runtime</h2>
-            <div className="p-3 rounded-xl bg-navy-950/70 border border-slate-800 flex justify-between">
-              <span className="text-slate-400">Operator</span>
-              <span className="text-white font-semibold">{user?.name} ({user?.email})</span>
+          <GlassCard className="p-5 space-y-3 text-xs runtime-status-card">
+            <h2 className="font-display text-base font-bold text-[#22333B]">Active Platform Runtime</h2>
+            <div className="runtime-status-row p-3 rounded-xl border flex justify-between gap-4">
+              <span className="runtime-status-label font-medium">Operator</span>
+              <span className="runtime-status-value text-right font-bold">{user?.name} ({user?.email})</span>
             </div>
-            <div className="p-3 rounded-xl bg-navy-950/70 border border-slate-800 flex justify-between">
-              <span className="text-slate-400">Role</span>
-              <span className="text-cyan-300 font-semibold">{user?.role}</span>
+            <div className="runtime-status-row p-3 rounded-xl border flex justify-between gap-4">
+              <span className="runtime-status-label font-medium">Role</span>
+              <span className="runtime-status-value runtime-status-sage text-right font-bold">{user?.role}</span>
             </div>
-            <div className="p-3 rounded-xl bg-navy-950/70 border border-slate-800 flex justify-between">
-              <span className="text-slate-400">LLM Provider</span>
-              <span className="text-violet-300 font-semibold">{data?.llm_provider?.model || 'Loading...'}</span>
+            <div className="runtime-status-row p-3 rounded-xl border flex justify-between gap-4">
+              <span className="runtime-status-label font-medium">LLM Provider</span>
+              <span className="runtime-status-value runtime-status-sage text-right font-bold">{data?.llm_provider?.model || 'Loading...'}</span>
             </div>
-            <div className="p-3 rounded-xl bg-navy-950/70 border border-slate-800 flex justify-between">
-              <span className="text-slate-400">Database Backend</span>
-              <span className="text-emerald-300 font-semibold">{data?.database_dialect || 'sqlite'}</span>
+            <div className="runtime-status-row p-3 rounded-xl border flex justify-between gap-4">
+              <span className="runtime-status-label font-medium">Database Backend</span>
+              <span className="runtime-status-value runtime-status-sage text-right font-bold">{data?.database_dialect || 'sqlite'}</span>
             </div>
           </GlassCard>
         </div>
@@ -164,20 +164,20 @@ export function SecurityPage({
           </GlassCard>
 
           {/* Integrations Grid */}
-          <GlassCard className="p-5">
-            <h2 className="font-display text-base font-semibold text-white flex items-center gap-2 mb-3">
+          <GlassCard className="integration-health-card p-5">
+            <h2 className="integration-health-title font-display text-base font-bold flex items-center gap-2 mb-3">
               <ShieldCheck className="w-4 h-4 text-cyan-300" /> External Integration Health (Honest Status)
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {data.integrations.map((intg: any) => (
-                <div key={intg.provider} className="p-3.5 rounded-xl bg-navy-900/60 border border-slate-700/50 text-xs">
+                <div key={intg.provider} className="integration-health-item p-3.5 rounded-xl border text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-white uppercase">{intg.provider}</span>
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${intg.connected ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-700/60 text-slate-300'}`}>
+                    <span className="integration-provider font-extrabold uppercase">{intg.provider}</span>
+                    <span className={`integration-status px-2 py-0.5 rounded-full text-[10px] font-bold ${intg.connected ? 'integration-connected' : 'integration-unconfigured'}`}>
                       {intg.status.replace(/_/g, ' ')}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-1.5">{intg.message}</p>
+                  <p className="integration-message text-[11px] font-medium mt-1.5">{intg.message}</p>
                 </div>
               ))}
             </div>

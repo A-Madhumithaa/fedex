@@ -8,16 +8,16 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import type { Application } from '../types';
-import { GlassCard, DataOriginBadge, LoadingSkeleton, formatShortTime, EmptyState } from '../components/ui';
+import { GlassCard, DataOriginBadge, LoadingSkeleton, formatShortTime, shouldShowSeconds, EmptyState } from '../components/ui';
 
 function KpiSpark({ color, data, id }: { color: string; data: number[]; id: string }) {
-  const vals = data.length >= 2 ? data : [30, 42, 38, 55, 50, 68, 62];
+  const vals = data.length >= 2 ? data : data.length === 1 ? [data[0], data[0]] : [0, 0];
   const min = Math.min(...vals);
   const max = Math.max(...vals);
-  const span = max - min || 1;
+  const span = max - min;
   const pts = vals.map((v, i) => {
     const x = (i / (vals.length - 1)) * 96;
-    const y = 30 - ((v - min) / span) * 24;
+    const y = span === 0 ? 18 : 30 - ((v - min) / span) * 24;
     return [x, y];
   });
   const lineD = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
@@ -70,10 +70,11 @@ export function MonitoringPage({
     load();
   }, [selectedApp?.id, points]);
 
-  const series = useMemo(
-    () => (data?.metrics_series || []).map((m: any) => ({ ...m, label: formatShortTime(m.timestamp) })),
-    [data]
-  );
+  const series = useMemo(() => {
+    const raw = data?.metrics_series || [];
+    const showSec = shouldShowSeconds(raw.map((m: any) => m.timestamp));
+    return raw.map((m: any) => ({ ...m, label: formatShortTime(m.timestamp, showSec) }));
+  }, [data]);
 
   const stats = useMemo(() => {
     if (!series.length) {
@@ -171,7 +172,7 @@ export function MonitoringPage({
                 icon: Cpu,
                 color: '#2dd4bf',
                 isAlert: false,
-                spark: series.slice(-14).map((m: any) => m.network_mbps || 15),
+                spark: series.slice(-14).map((m: any) => (m.network_mbps ?? 0)),
               },
               {
                 label: 'Avg CPU Usage',
@@ -206,7 +207,7 @@ export function MonitoringPage({
             ].map((card, i) => (
               <div
                 key={card.label}
-                className="rounded-2xl p-4 border bg-gradient-to-br from-[#141E26]/94 via-[#101820]/95 to-[#0B1015]/98 flex items-center justify-between gap-3 transition-transform hover:scale-[1.015]"
+                className={`monitoring-kpi rounded-2xl p-4 border flex items-center justify-between gap-3 transition-transform hover:scale-[1.015] ${card.isAlert ? 'monitoring-kpi-alert' : ''}`}
                 style={{
                   borderColor: card.isAlert ? 'rgba(239,68,68,0.65)' : `${card.color}65`,
                   boxShadow: card.isAlert ? '0 0 22px rgba(239,68,68,0.22)' : `0 0 20px ${card.color}18`,
@@ -220,10 +221,10 @@ export function MonitoringPage({
                     <card.icon className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-[11px] text-[#B8C6B4] truncate">{card.label}</div>
+                    <div className="monitoring-kpi-label text-[11px] truncate">{card.label}</div>
                     <div className="flex items-baseline gap-2 mt-0.5">
-                      <span className="font-display text-2xl font-bold text-[#F0F2E9] leading-none">{card.val}</span>
-                      <span className={`inline-flex items-center text-[10.5px] font-semibold ${card.isAlert ? 'text-red-400' : 'text-green-400'}`}>
+                      <span className="monitoring-kpi-value font-display text-2xl font-extrabold leading-none">{card.val}</span>
+                      <span className={`monitoring-kpi-delta inline-flex items-center text-[10.5px] font-bold ${card.isAlert ? 'monitoring-kpi-delta-alert' : ''}`}>
                         {card.up ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
                         {card.delta}
                       </span>
@@ -283,10 +284,10 @@ export function MonitoringPage({
                       }}
                     />
                     {(metricView === 'both' || metricView === 'memory') && (
-                      <Area type="monotone" dataKey="memory_percent" name="Memory %" stroke="#a78bfa" strokeWidth={2.2} fill="url(#monMemGrad)" connectNulls />
+                      <Area type="monotone" dataKey="memory_percent" name="Memory %" stroke="#a78bfa" strokeWidth={2.2} fill="url(#monMemGrad)" dot={series.length <= 3} connectNulls />
                     )}
                     {(metricView === 'both' || metricView === 'cpu') && (
-                      <Area type="monotone" dataKey="cpu_percent" name="CPU %" stroke="#38bdf8" strokeWidth={2.4} fill="url(#monCpuGrad)" connectNulls />
+                      <Area type="monotone" dataKey="cpu_percent" name="CPU %" stroke="#38bdf8" strokeWidth={2.4} fill="url(#monCpuGrad)" dot={series.length <= 3} connectNulls />
                     )}
                   </AreaChart>
                 </ResponsiveContainer>
@@ -322,10 +323,11 @@ export function MonitoringPage({
                     </defs>
                     <CartesianGrid stroke="rgba(148,163,184,0.12)" strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="label" tick={{ fill: '#8A9AA8', fontSize: 10 }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fill: '#8A9AA8', fontSize: 10 }} axisLine={false} tickLine={false} />
+                    <YAxis yAxisId="disk" domain={[0, 100]} tick={{ fill: '#E5A36B', fontSize: 10 }} axisLine={false} tickLine={false} />
+                    <YAxis yAxisId="net" orientation="right" domain={[0, (dataMax: number) => Math.max(1, Number(((dataMax || 0) * 1.3).toFixed(1)))]} tick={{ fill: '#2dd4bf', fontSize: 10 }} axisLine={false} tickLine={false} />
                     <Tooltip contentStyle={{ background: 'rgba(11,17,23,0.96)', border: '1px solid rgba(45,212,191,0.45)', borderRadius: 14, fontSize: 12, color: '#F0F2E9' }} />
-                    <Bar dataKey="disk_percent" name="Disk %" fill="url(#diskBarGrad)" radius={[6, 6, 0, 0]} maxBarSize={14} />
-                    <Bar dataKey="network_mbps" name="Network (Mbps)" fill="url(#netBarGrad)" radius={[6, 6, 0, 0]} maxBarSize={14} />
+                    <Bar yAxisId="disk" dataKey="disk_percent" name="Disk %" fill="url(#diskBarGrad)" radius={[6, 6, 0, 0]} maxBarSize={14} />
+                    <Bar yAxisId="net" dataKey="network_mbps" name="Network (Mbps)" fill="url(#netBarGrad)" radius={[6, 6, 0, 0]} maxBarSize={14} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -357,6 +359,9 @@ export function MonitoringPage({
                     <th className="py-2.5 pr-4"><span className="inline-flex items-center gap-1.5"><Gauge className="w-3.5 h-3.5 text-[#a78bfa]" /> Memory</span></th>
                     <th className="py-2.5 pr-4"><span className="inline-flex items-center gap-1.5"><Zap className="w-3.5 h-3.5 text-amber-400" /> Latency</span></th>
                     <th className="py-2.5 pr-4"><span className="inline-flex items-center gap-1.5"><Hourglass className="w-3.5 h-3.5 text-red-400" /> Error Rate</span></th>
+                    <th className="py-2.5 pr-4"><span className="inline-flex items-center gap-1.5"><Server className="w-3.5 h-3.5 text-[#E5A36B]" /> Disk</span></th>
+                    <th className="py-2.5 pr-4"><span className="inline-flex items-center gap-1.5"><Signal className="w-3.5 h-3.5 text-teal-400" /> Network</span></th>
+                    <th className="py-2.5 pr-4"><span className="inline-flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> Availability</span></th>
                     <th className="py-2.5"><span className="inline-flex items-center gap-1.5"><Signal className="w-3.5 h-3.5 text-green-400" /> Signal</span></th>
                   </tr>
                 </thead>
@@ -365,10 +370,13 @@ export function MonitoringPage({
                     <tr key={i} className="border-b border-slate-800/70 hover:bg-slate-800/40 transition-colors">
                       <td className="py-3 pr-4 text-[#B8C6B4] font-mono">{m.label}</td>
                       <td className="py-3 pr-4 text-[#B8C6B4]">{m.source_label}</td>
-                      <td className="py-3 pr-4 text-[#F0F2E9] font-semibold">{m.cpu_percent ?? '—'}{m.cpu_percent !== null ? '%' : ''}</td>
-                      <td className="py-3 pr-4 text-[#F0F2E9] font-semibold">{m.memory_percent ?? '—'}{m.memory_percent !== null ? '%' : ''}</td>
-                      <td className="py-3 pr-4 text-[#F0F2E9] font-semibold">{m.api_latency_ms ?? '—'}{m.api_latency_ms !== null ? ' ms' : ''}</td>
-                      <td className="py-3 pr-4 text-[#F0F2E9] font-semibold">{m.error_rate_percent ?? '—'}{m.error_rate_percent !== null ? '%' : ''}</td>
+                      <td className="py-3 pr-4 text-[#F0F2E9] font-semibold">{m.cpu_percent !== null && m.cpu_percent !== undefined ? `${m.cpu_percent}%` : '—'}</td>
+                      <td className="py-3 pr-4 text-[#F0F2E9] font-semibold">{m.memory_percent !== null && m.memory_percent !== undefined ? `${m.memory_percent}%` : '—'}</td>
+                      <td className="py-3 pr-4 text-[#F0F2E9] font-semibold">{m.api_latency_ms !== null && m.api_latency_ms !== undefined ? `${m.api_latency_ms} ms` : '—'}</td>
+                      <td className="py-3 pr-4 text-[#F0F2E9] font-semibold">{m.error_rate_percent !== null && m.error_rate_percent !== undefined ? `${m.error_rate_percent}%` : '—'}</td>
+                      <td className="py-3 pr-4 text-[#F0F2E9] font-semibold">{m.disk_percent !== null && m.disk_percent !== undefined ? `${m.disk_percent}%` : '—'}</td>
+                      <td className="py-3 pr-4 text-[#F0F2E9] font-semibold">{m.network_mbps !== null && m.network_mbps !== undefined ? `${m.network_mbps} Mbps` : '—'}</td>
+                      <td className="py-3 pr-4 text-[#F0F2E9] font-semibold">{m.availability_percent !== null && m.availability_percent !== undefined ? `${m.availability_percent}%` : '—'}</td>
                       <td className="py-3">
                         {m.anomaly_flag ? (
                           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-red-500/20 text-red-400 border border-red-500/60 shadow-[0_0_12px_rgba(239,68,68,0.28)]">

@@ -3,7 +3,8 @@ from agents.supervisor import run_investigation
 from database.connection import get_db, row_to_dict, rows_to_dicts
 from database.models import jdump, utc_now
 from schemas.agent import InvestigateRequest
-from schemas.incident import IncidentCreateRequest, IncidentStatusUpdateRequest
+from schemas.incident import IncidentApprovalRequest, IncidentCreateRequest, IncidentStatusUpdateRequest
+from security.audit import log_audit_event
 from services.bundle_loader import get_full_incident_bundle, hydrate_incident
 from services.incident_detector import create_incident
 
@@ -196,7 +197,64 @@ def rerun_verification(incident_id: str):
             ),
         )
         conn.execute(
-            "UPDATE incidents SET confidence_score = ?, updated_at = ? WHERE id = ?",
-            (ver["confidence_score"], now, incident_id),
+            "UPDATE incidents SET confidence_score = ?, triage_verdict = ?, triage_reason = ?, updated_at = ? WHERE id = ?",
+            (ver["confidence_score"], ver.get("triage_verdict", "likely_real"), ver.get("triage_reason", ""), now, incident_id),
         )
     return {"verification": ver}
+
+
+@router.post("/{incident_id}/approval")
+def decide_approval_package(incident_id: str, body: IncidentApprovalRequest):
+    """Records an explicit human decision (approved / rejected / sent_back) on an evidence-backed approval package."""
+    with get_db() as conn:
+        row = row_to_dict(conn.execute("SELECT * FROM incidents WHERE id = ?", (incident_id,)).fetchone())
+        if not row:
+            raise HTTPException(status_code=404, detail="Incident not found.")
+        inc = hydrate_incident(row)
+        now = utc_now()
+        tl = list(inc["timeline"])
+        decision_label = {
+            "approved": "Approval Package APPROVED",
+            "rejected": "Approval Package REJECTED",
+            "sent_back": "Approval Package SENT BACK for More Evidence",
+        }[body.decision]
+        detail_msg = body.note.strip() or f"Decision recorded as '{body.decision}' by {body.reviewer}. No automated code changes were executed by NEXORA."
+        tl.append({
+            "timestamp": now,
+            "stage": f"approval_{body.decision}",
+            "title": decision_label,
+            "detail": detail_msg,
+            "actor": body.reviewer,
+        })
+        new_status = inc["status"]
+        if body.decision == "sent_back":
+            new_status = "investigating"
+        elif body.decision == "rejected":
+            new_status = "closed"
+
+        conn.execute(
+            """UPDATE incidents
+               SET approval_status = ?, approval_reviewer = ?, approval_note = ?, approval_decided_at = ?,
+                   status = ?, timeline_json = ?, updated_at = ?
+               WHERE id = ?""",
+            (body.decision, body.reviewer, body.note.strip(), now, new_status, jdump(tl), now, incident_id),
+        )
+
+    log_audit_event(
+        actor=body.reviewer,
+        action=f"approval_decision:{body.decision}",
+        resource_type="incident",
+        resource_id=incident_id,
+        outcome="allowed",
+        severity="info" if body.decision == "approved" else "medium",
+        details=f"{decision_label} for {incident_id}. Note: {detail_msg}",
+    )
+    return {
+        "incident_id": incident_id,
+        "approval_status": body.decision,
+        "approval_reviewer": body.reviewer,
+        "approval_note": body.note.strip(),
+        "approval_decided_at": now,
+        "status": new_status,
+        "implemented": False,
+    }

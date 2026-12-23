@@ -187,7 +187,7 @@ export function AgentsPage({
                       setSelectedAgentId(c.agent_id);
                     }
                   }}
-                  className={`relative text-left p-3.5 rounded-2xl border bg-gradient-to-b from-[#131C24]/92 to-[#0B1117]/98 overflow-hidden transition-all duration-200 ${
+                  className={`agent-roster-card relative text-left p-4 rounded-2xl border-2 bg-gradient-to-b from-[#131C24]/92 to-[#0B1117]/98 overflow-hidden transition-all duration-200 ${
                     isActive ? 'hover:scale-[1.02] cursor-pointer' : 'opacity-65 hover:opacity-90'
                   } ${isSel ? 'ring-2 ring-[#E5A36B]/85' : ''}`}
                   style={{
@@ -197,14 +197,14 @@ export function AgentsPage({
                 >
                   <div className="flex items-start gap-2.5">
                     <div
-                      className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border"
+                      className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border-2"
                       style={{ backgroundColor: `${accent}1e`, borderColor: `${accent}55`, color: accent }}
                     >
-                      <Icon className="w-4 h-4" />
+                      <Icon className="w-5 h-5" strokeWidth={2.4} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="font-display font-bold text-[12.5px] text-white truncate">{c.agent_name}</div>
-                      <div className="text-[10px] text-slate-300/80 line-clamp-2 leading-snug mt-0.5">{c.purpose}</div>
+                      <div className="font-display font-extrabold text-[13.5px] text-white truncate">{c.agent_name}</div>
+                      <div className="text-[10.5px] font-medium text-slate-300/90 line-clamp-2 leading-snug mt-1">{c.purpose}</div>
                     </div>
                   </div>
                   <div className="flex items-end justify-between gap-2 mt-2.5">
@@ -472,29 +472,29 @@ export function AgentsPage({
 
             {/* Next Step CTA Card */}
             <div
-              className="lg:col-span-4 rounded-2xl p-5 border border-[#E5A36B]/50 relative overflow-hidden flex items-center justify-between gap-3"
+              className="next-step-card lg:col-span-4 rounded-2xl p-5 border border-[#A78B71]/70 relative overflow-hidden flex items-center justify-between gap-3"
               style={{
-                background: 'linear-gradient(135deg, #173D2B 0%, #26734D 52%, #C47A45 100%)',
-                boxShadow: '0 0 28px rgba(196,122,69,0.28)',
+                background: 'linear-gradient(135deg, #6F5849 0%, #A78B71 58%, #E5BF89 100%)',
+                boxShadow: '0 10px 24px rgba(111,88,73,0.18)',
               }}
             >
               <div className="space-y-2 z-10">
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#F0F2E9]">
-                  <Sparkles className="w-3.5 h-3.5 text-[#E5A36B]" /> Next Step
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#F6EBCE]">
+                  <Sparkles className="w-3.5 h-3.5 text-[#F6EBCE]" /> Next Step
                 </div>
-                <h3 className="font-display text-lg font-bold text-[#F0F2E9] leading-tight">
+                <h3 className="font-display text-lg font-extrabold text-[#F6EBCE] leading-tight">
                   Review Findings & Plan Next Action
                 </h3>
-                <p className="text-xs text-[#F0F2E9]/85">Advisory recommendations ready for human review.</p>
+                <p className="text-xs font-semibold text-[#F6EBCE]">Advisory recommendations ready for human review.</p>
                 <button
                   onClick={() => onNavigate('root-cause')}
-                  className="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#C47A45] hover:bg-[#E5A36B] text-[#0B1712] text-xs font-bold shadow-lg transition-colors"
+                  className="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F6EBCE] hover:bg-[#E5BF89] text-[#6F5849] text-xs font-extrabold shadow-lg transition-colors"
                 >
                   Take Action <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
-              <div className="w-16 h-16 rounded-2xl bg-[#0B1712]/35 border border-[#E5A36B]/40 flex items-center justify-center shrink-0 z-10 shadow-[0_0_22px_rgba(229,163,107,0.25)]">
-                <Rocket className="w-9 h-9 text-[#E5A36B] -rotate-12" />
+              <div className="w-16 h-16 rounded-2xl bg-[#F6EBCE]/25 border-2 border-[#F6EBCE]/70 flex items-center justify-center shrink-0 z-10">
+                <Rocket className="w-9 h-9 text-[#F6EBCE] -rotate-12" />
               </div>
             </div>
           </div>

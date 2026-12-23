@@ -202,9 +202,24 @@ export function formatTime(iso?: string | null) {
   return d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
-export function formatShortTime(iso?: string | null) {
+export function formatShortTime(iso?: string | null, showSeconds = false) {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleTimeString(undefined, {
+    hour: '2-digit',
+    minute: '2-digit',
+    ...(showSeconds ? { second: '2-digit' } : {}),
+  });
+}
+
+export function shouldShowSeconds(timestamps: Array<string | null | undefined>): boolean {
+  const mins = new Set<string>();
+  for (const ts of timestamps) {
+    if (!ts) continue;
+    const label = formatShortTime(ts, false);
+    if (mins.has(label)) return true;
+    mins.add(label);
+  }
+  return false;
 }

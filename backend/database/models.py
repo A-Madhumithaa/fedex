@@ -376,6 +376,16 @@ def init_db() -> None:
         _safe_add_column(conn, "evidence_records", "scanner_name", "TEXT DEFAULT ''")
         _safe_add_column(conn, "agent_findings", "data_sources_inspected_json", "TEXT NOT NULL DEFAULT '[]'")
         _safe_add_column(conn, "agent_findings", "limitations_json", "TEXT NOT NULL DEFAULT '[]'")
+        # Triage verdict & human approval package fields
+        _safe_add_column(conn, "incidents", "triage_verdict", "TEXT NOT NULL DEFAULT 'pending_review'")
+        _safe_add_column(conn, "incidents", "triage_reason", "TEXT NOT NULL DEFAULT ''")
+        _safe_add_column(conn, "incidents", "approval_status", "TEXT NOT NULL DEFAULT 'pending_review'")
+        _safe_add_column(conn, "incidents", "approval_reviewer", "TEXT NOT NULL DEFAULT ''")
+        _safe_add_column(conn, "incidents", "approval_note", "TEXT NOT NULL DEFAULT ''")
+        _safe_add_column(conn, "incidents", "approval_decided_at", "TEXT")
+        # Recommendation validation & rollback guidance
+        _safe_add_column(conn, "recommendations", "validation_approach", "TEXT NOT NULL DEFAULT ''")
+        _safe_add_column(conn, "recommendations", "rollback_considerations", "TEXT NOT NULL DEFAULT ''")
 
 
 def jdump(val) -> str:

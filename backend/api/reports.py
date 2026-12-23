@@ -61,13 +61,21 @@ def replay_session(session_id: str):
 def list_reports(application_id: str | None = Query(default=None)):
     with get_db() as conn:
         if application_id:
-            rows = rows_to_dicts(conn.execute("SELECT * FROM generated_reports WHERE application_id = ? ORDER BY created_at DESC", (application_id,)).fetchall())
+            raw_rows = rows_to_dicts(conn.execute("SELECT * FROM generated_reports WHERE application_id = ? ORDER BY created_at DESC", (application_id,)).fetchall())
         else:
-            rows = rows_to_dicts(conn.execute("SELECT * FROM generated_reports ORDER BY created_at DESC").fetchall())
-    for r in rows:
+            raw_rows = rows_to_dicts(conn.execute("SELECT * FROM generated_reports ORDER BY created_at DESC").fetchall())
+    # Keep only the latest generated report per incident so documents never repeat
+    seen_incidents: set[str] = set()
+    rows = []
+    for r in raw_rows:
+        inc_key = r.get("incident_id") or r.get("id")
+        if inc_key in seen_incidents:
+            continue
+        seen_incidents.add(inc_key)
         r["is_demo"] = bool(r.get("is_demo"))
         r["download_url"] = f"/api/reports/{r['id']}/download"
         r.pop("file_path", None)
+        rows.append(r)
     return {"reports": rows}
 
 
@@ -77,6 +85,25 @@ def generate_report(body: ReportGenerateRequest):
     if not bundle:
         raise HTTPException(status_code=404, detail="Incident not found.")
     report = generate_incident_pdf_report(bundle)
+    # Remove older duplicate report records/files for the same incident
+    with get_db() as conn:
+        old_rows = rows_to_dicts(
+            conn.execute(
+                "SELECT id, file_path FROM generated_reports WHERE incident_id = ? AND id != ?",
+                (body.incident_id, report["id"]),
+            ).fetchall()
+        )
+        conn.execute(
+            "DELETE FROM generated_reports WHERE incident_id = ? AND id != ?",
+            (body.incident_id, report["id"]),
+        )
+    for old in old_rows:
+        try:
+            p = Path(old["file_path"])
+            if p.exists():
+                p.unlink()
+        except OSError:
+            pass
     log_audit_event(
         actor="analyst",
         action="generate_pdf_report",

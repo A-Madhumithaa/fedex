@@ -423,11 +423,13 @@ async def run_investigation(incident_id: str, focus_note: str = "", actor: str =
                 """INSERT INTO recommendations
                    (id, session_id, incident_id, application_id, title, action_steps_json, rationale,
                     supporting_evidence_ids_json, expected_impact, priority, risk_level,
+                    validation_approach, rollback_considerations,
                     human_review_required, implemented, verification_status, verification_notes, created_at)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     r["id"], session_id, incident_id, app["id"], r["title"], jdump(r["action_steps"]), r["rationale"],
                     jdump(r["supporting_evidence_ids"]), r["expected_impact"], r["priority"], r["risk_level"],
+                    r.get("validation_approach", ""), r.get("rollback_considerations", ""),
                     r["human_review_required"], 0, r["verification_status"], r["verification_notes"], end_ts,
                 ),
             )
@@ -467,8 +469,19 @@ async def run_investigation(incident_id: str, focus_note: str = "", actor: str =
             "actor": "Verifier Agent",
         })
         conn.execute(
-            "UPDATE incidents SET status = 'investigating', confidence_score = ?, timeline_json = ?, updated_at = ? WHERE id = ?",
-            (verification["confidence_score"], jdump(timeline), end_ts, incident_id),
+            """UPDATE incidents
+               SET status = 'investigating', confidence_score = ?, triage_verdict = ?, triage_reason = ?,
+                   approval_status = CASE WHEN approval_status = 'sent_back' THEN 'pending_review' ELSE approval_status END,
+                   timeline_json = ?, updated_at = ?
+               WHERE id = ?""",
+            (
+                verification["confidence_score"],
+                verification.get("triage_verdict", "likely_real"),
+                verification.get("triage_reason", ""),
+                jdump(timeline),
+                end_ts,
+                incident_id,
+            ),
         )
         # Add to incident memory if not already recorded
         exists_hist = conn.execute("SELECT 1 FROM historical_incidents WHERE incident_id = ?", (incident_id,)).fetchone()
@@ -506,5 +519,7 @@ async def run_investigation(incident_id: str, focus_note: str = "", actor: str =
         "selected_agents": selected_ids,
         "confidence_score": verification["confidence_score"],
         "verification_status": verification["overall_status"],
+        "triage_verdict": verification.get("triage_verdict", "likely_real"),
+        "triage_reason": verification.get("triage_reason", ""),
         "summary": summary,
     }

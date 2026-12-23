@@ -17,3 +17,9 @@ class IncidentCreateRequest(BaseModel):
 class IncidentStatusUpdateRequest(BaseModel):
     status: str = Field(..., pattern="^(open|investigating|mitigated|resolved|closed)$")
     note: str = ""
+
+
+class IncidentApprovalRequest(BaseModel):
+    decision: str = Field(..., pattern="^(approved|rejected|sent_back)$")
+    reviewer: str = Field(default="Human Reviewer", min_length=1, max_length=120)
+    note: str = Field(default="", max_length=1000)
